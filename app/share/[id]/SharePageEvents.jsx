@@ -49,3 +49,10 @@ export function LearnMoreButton({ recipeId, recipeTitle }) {
 export function ShareFooter({ recipeId }) {
   return <MoreThanRecipesInvite sourceType="recipe_share_page" params={{ recipe_id: recipeId }} />
 }
+
+// The same button near the top, below the description and above the Ingredients (Dec 2026),
+// so visitors see it without scrolling through the recipe. GA4: myrecipe_homepage_click with
+// cta_location above_ingredients (the bottom one keeps more_than_recipes_footer).
+export function ShareTopCta({ recipeId }) {
+  return <MoreThanRecipesInvite sourceType="recipe_share_page" params={{ recipe_id: recipeId }} placement="top" />
+}

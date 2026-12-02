@@ -6,26 +6,31 @@
 // product page (same tab). Same design and wording on recipe and tip pages.
 // GA4: myrecipe_homepage_click with cta_location more_than_recipes_footer and the page type
 // (source_type) plus the recipe or tip id, so recipe → product and tip → product can be compared.
+// Shared recipe pages also show the same button near the top (Dec 2026), below the description
+// and above the Ingredients: placement="top" sends cta_location above_ingredients, so top and
+// bottom clicks can be compared. One click sends one event.
 
 const MYRECIPE_HOME_URL = 'https://mycompanionapps.com/myrecipe'
 
-export default function MoreThanRecipesInvite({ sourceType, params = {} }) {
+export default function MoreThanRecipesInvite({ sourceType, params = {}, placement = 'footer' }) {
+  const top = placement === 'top'
   function handleClick() {
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
       window.gtag('event', 'myrecipe_homepage_click', {
-        cta_location: 'more_than_recipes_footer',
         source_type: sourceType,
         source_page: window.location.pathname,
         page_location: window.location.href,
         destination_url: MYRECIPE_HOME_URL,
         transport_type: 'beacon',
         ...params,
+        cta_location: top ? 'above_ingredients' : 'more_than_recipes_footer',
       })
     }
   }
 
+  const Wrapper = top ? 'div' : 'footer'
   return (
-    <footer className="mt-10 pt-8 border-t border-gray-200 text-center px-2">
+    <Wrapper className={top ? 'mb-5 text-center px-2' : 'mt-10 pt-8 border-t border-gray-200 text-center px-2'}>
       {/* Button first, then the one supporting line (Nov 2026). The label may wrap to two
           balanced lines on a phone; "for You →" always stays together. */}
       <a
@@ -39,6 +44,6 @@ export default function MoreThanRecipesInvite({ sourceType, params = {} }) {
       <p className="text-[16px] text-gray-600 leading-relaxed mt-4 max-w-md mx-auto">
         Your AI Kitchen Assistant
       </p>
-    </footer>
+    </Wrapper>
   )
 }

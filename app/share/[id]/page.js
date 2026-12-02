@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { RecipeShareView, ShareFooter } from './SharePageEvents'
+import { RecipeShareView, ShareFooter, ShareTopCta } from './SharePageEvents'
 
 const supabase = createClient(
   'https://epgtahifcphwjifxmxst.supabase.co',
@@ -180,6 +180,9 @@ export default async function SharePage({ params }) {
         {recipe.description && (
           <p className="text-gray-600 text-sm leading-relaxed mb-5">{recipe.description}</p>
         )}
+
+        {/* Visit MyRecipe Companion — near the top too, so it's seen without scrolling */}
+        <ShareTopCta recipeId={recipe.id} />
 
         {/* Ingredients */}
         {ingredients.length > 0 && (
