@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { RecipeShareView, ShareFooter, ShareTopCta } from './SharePageEvents'
+import { RecipeShareView, ShareFooter, DifferentRecipeButton, ImportRecipePanel } from './SharePageEvents'
 
 const supabase = createClient(
   'https://epgtahifcphwjifxmxst.supabase.co',
@@ -181,8 +181,8 @@ export default async function SharePage({ params }) {
           <p className="text-gray-600 text-sm leading-relaxed mb-5">{recipe.description}</p>
         )}
 
-        {/* Visit MyRecipe Companion — near the top too, so it's seen without scrolling */}
-        <ShareTopCta recipeId={recipe.id} />
+        {/* Blue: Looking for a Different Recipe? → MyRecipe Companion homepage */}
+        <DifferentRecipeButton recipeId={recipe.id} />
 
         {/* Ingredients */}
         {ingredients.length > 0 && (
@@ -201,6 +201,9 @@ export default async function SharePage({ params }) {
             </ul>
           </div>
         )}
+
+        {/* Black: How to Import This Recipe (collapsed until tapped) */}
+        <ImportRecipePanel recipeId={recipe.id} />
 
         {/* Instructions */}
         {instructions.length > 0 && (
