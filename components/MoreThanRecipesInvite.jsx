@@ -37,19 +37,30 @@ export default function MoreThanRecipesInvite({ sourceType, params = {}, beside 
     </a>
   )
 
+  const subtext = (
+    <p className="text-[16px] text-gray-600 leading-relaxed mt-4 max-w-md mx-auto">
+      Your AI Kitchen Assistant
+    </p>
+  )
+
   return (
     <footer className="mt-10 pt-8 border-t border-gray-200 text-center px-2">
       {/* Button first, then the one supporting line (Nov 2026). The label may wrap to two
           balanced lines on a phone; "for You →" always stays together. */}
       {beside ? (
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
-          {beside}
-          {button}
+        // Shared recipe pages: the small control on the left, the orange button (with its
+        // supporting line beneath it) on the right — one row on every screen size.
+        <div className="grid grid-cols-[auto_minmax(0,auto)] items-center justify-center gap-x-3 sm:gap-x-5">
+          <div className="flex justify-center">{beside}</div>
+          <div className="flex justify-center">{button}</div>
+          <div className="col-start-2">{subtext}</div>
         </div>
-      ) : button}
-      <p className="text-[16px] text-gray-600 leading-relaxed mt-4 max-w-md mx-auto">
-        Your AI Kitchen Assistant
-      </p>
+      ) : (
+        <>
+          {button}
+          {subtext}
+        </>
+      )}
     </footer>
   )
 }

@@ -63,10 +63,11 @@ function BottomImportControl() {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event('recipe-import:open'))}
-      className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-sm font-semibold text-gray-900"
+      aria-label="How to Import this recipe"
+      className="flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[44px] px-1 text-[12px] leading-tight font-semibold text-gray-900 hover:text-black"
     >
       <ImportIcon />
-      How to Import
+      <span className="text-center">How to<br />Import</span>
     </button>
   )
 }
