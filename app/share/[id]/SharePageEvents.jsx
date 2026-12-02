@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import MoreThanRecipesInvite from '@/components/MoreThanRecipesInvite'
 
 export function RecipeShareView({ recipeId, recipeTitle }) {
@@ -46,8 +46,37 @@ export function LearnMoreButton({ recipeId, recipeTitle }) {
 // Footer after the recipe (Nov 2026): one invitation — More Than Recipes, one button to the
 // MyRecipe Companion product page. Replaces the earlier dinner-idea link, Facebook group
 // invitation and Recipe Import Tip. GA4: myrecipe_homepage_click (more_than_recipes_footer).
+// Beside the orange button: a small How to Import control (Dec 2, 2026) that opens the one
+// How to Import This Recipe panel after the Ingredients and scrolls to it.
 export function ShareFooter({ recipeId }) {
-  return <MoreThanRecipesInvite sourceType="recipe_share_page" params={{ recipe_id: recipeId }} />
+  return (
+    <MoreThanRecipesInvite
+      sourceType="recipe_share_page"
+      params={{ recipe_id: recipeId }}
+      beside={<BottomImportControl />}
+    />
+  )
+}
+
+function BottomImportControl() {
+  return (
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new Event('recipe-import:open'))}
+      className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-sm font-semibold text-gray-900"
+    >
+      <ImportIcon />
+      How to Import
+    </button>
+  )
+}
+
+function ImportIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-gray-700">
+      <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" />
+    </svg>
+  )
 }
 
 // Shared recipe page choices (Dec 2, 2026). The recipe stays first; visitors get three choices:
@@ -79,16 +108,49 @@ export function DifferentRecipeButton({ recipeId }) {
 }
 
 // Black: a small panel after the Ingredients, collapsed until tapped; opens right on the page.
-// GA4: recipe_import_instructions_open (only when opening), and recipe_import_discover_click
+// The bottom How to Import control opens this same panel and scrolls to it (if it's already
+// open, it only scrolls). GA4: recipe_import_instructions_open, only when it opens, with
+// trigger_location after_ingredients or bottom_import_control; recipe_import_discover_click
 // for the Discover MyRecipe Companion link inside it.
 export function ImportRecipePanel({ recipeId }) {
   const [open, setOpen] = useState(false)
+  const openRef = useRef(false)
+  const panelRef = useRef(null)
+  const scrollAfterOpen = useRef(false)
+
+  const setPanel = (next) => { openRef.current = next; setOpen(next) }
+  const sendOpen = (trigger) => sendEvent('recipe_import_instructions_open', { location: 'after_ingredients', trigger_location: trigger, recipe_id: recipeId })
+
   const toggle = () => {
-    if (!open) sendEvent('recipe_import_instructions_open', { location: 'after_ingredients', recipe_id: recipeId })
-    setOpen(!open)
+    if (!openRef.current) sendOpen('after_ingredients')
+    setPanel(!openRef.current)
   }
+
+  useEffect(() => {
+    const onOpen = () => {
+      if (!openRef.current) {
+        sendOpen('bottom_import_control')
+        scrollAfterOpen.current = true
+        setPanel(true)
+      } else {
+        panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    }
+    window.addEventListener('recipe-import:open', onOpen)
+    return () => window.removeEventListener('recipe-import:open', onOpen)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recipeId])
+
+  // Scroll once the steps are on the page, so the whole panel lands in view.
+  useEffect(() => {
+    if (open && scrollAfterOpen.current) {
+      scrollAfterOpen.current = false
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [open])
+
   return (
-    <div className="mb-4 rounded-2xl border border-gray-200 bg-gray-100 text-gray-900">
+    <div ref={panelRef} className="mb-4 rounded-2xl border border-gray-200 bg-gray-100 text-gray-900 scroll-mt-4">
       <button
         type="button"
         onClick={toggle}
@@ -96,9 +158,7 @@ export function ImportRecipePanel({ recipeId }) {
         aria-controls="import-recipe-steps"
         className="w-full flex items-center gap-2 px-4 py-3 text-left text-sm font-semibold"
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-gray-700">
-          <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" />
-        </svg>
+        <ImportIcon />
         <span className="flex-1">How to Import This Recipe</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 text-gray-600 transition-transform ${open ? 'rotate-180' : ''}`}>
           <path d="m6 9 6 6 6-6" />
