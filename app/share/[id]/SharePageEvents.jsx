@@ -46,29 +46,48 @@ export function LearnMoreButton({ recipeId, recipeTitle }) {
 // Footer after the recipe (Nov 2026): one invitation — More Than Recipes, one button to the
 // MyRecipe Companion product page. Replaces the earlier dinner-idea link, Facebook group
 // invitation and Recipe Import Tip. GA4: myrecipe_homepage_click (more_than_recipes_footer).
-// Beside the orange button: a small How to Import control (Dec 2, 2026) that opens the one
-// How to Import This Recipe panel after the Ingredients and scrolls to it.
+// Bottom of the recipe (Dec 2, 2026): a small How to Import control beside the orange button.
+// Tapping it opens the import steps right below, on this page, and scrolls them into view;
+// tapping again closes them. (The panel that used to sit under the Ingredients was removed.)
+// GA4: recipe_import_instructions_open (trigger_location bottom_import_control), only when
+// opening; recipe_import_discover_click for the Discover MyRecipe Companion link inside.
 export function ShareFooter({ recipeId }) {
-  return (
-    <MoreThanRecipesInvite
-      sourceType="recipe_share_page"
-      params={{ recipe_id: recipeId }}
-      beside={<BottomImportControl />}
-    />
-  )
-}
+  const [open, setOpen] = useState(false)
+  const stepsRef = useRef(null)
 
-function BottomImportControl() {
+  const toggle = () => {
+    if (!open) sendEvent('recipe_import_instructions_open', { location: 'bottom', trigger_location: 'bottom_import_control', recipe_id: recipeId })
+    setOpen(!open)
+  }
+
+  useEffect(() => {
+    if (open) stepsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }, [open])
+
   return (
-    <button
-      type="button"
-      onClick={() => window.dispatchEvent(new Event('recipe-import:open'))}
-      aria-label="How to Import this recipe"
-      className="flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[44px] px-1 text-[12px] leading-tight font-semibold text-gray-900 hover:text-black"
-    >
-      <ImportIcon />
-      <span className="text-center">How to<br />Import</span>
-    </button>
+    <>
+      <MoreThanRecipesInvite
+        sourceType="recipe_share_page"
+        params={{ recipe_id: recipeId }}
+        beside={
+          <button
+            type="button"
+            onClick={toggle}
+            aria-expanded={open}
+            aria-controls="import-recipe-steps"
+            className="flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[44px] px-1 text-[12px] leading-tight font-semibold text-gray-900 hover:text-black"
+          >
+            <ImportIcon />
+            <span className="text-center">How to<br />Import</span>
+          </button>
+        }
+      />
+      {open && (
+        <div ref={stepsRef} className="mt-6 mb-2 rounded-2xl border border-gray-200 bg-gray-100 scroll-mb-4">
+          <ImportSteps recipeId={recipeId} />
+        </div>
+      )}
+    </>
   )
 }
 
@@ -81,7 +100,7 @@ function ImportIcon() {
 }
 
 // Shared recipe page choices (Dec 2, 2026). The recipe stays first; visitors get three choices:
-// blue (a different recipe), black (how to import this one) and the orange footer (unchanged).
+// blue (a different recipe), and at the bottom How to Import beside the orange button.
 const MYRECIPE_HOME_URL = 'https://mycompanionapps.com/myrecipe'
 
 function sendEvent(name, params) {
@@ -108,82 +127,26 @@ export function DifferentRecipeButton({ recipeId }) {
   )
 }
 
-// Black: a small panel after the Ingredients, collapsed until tapped; opens right on the page.
-// The bottom How to Import control opens this same panel and scrolls to it (if it's already
-// open, it only scrolls). GA4: recipe_import_instructions_open, only when it opens, with
-// trigger_location after_ingredients or bottom_import_control; recipe_import_discover_click
-// for the Discover MyRecipe Companion link inside it.
-export function ImportRecipePanel({ recipeId }) {
-  const [open, setOpen] = useState(false)
-  const openRef = useRef(false)
-  const panelRef = useRef(null)
-  const scrollAfterOpen = useRef(false)
-
-  const setPanel = (next) => { openRef.current = next; setOpen(next) }
-  const sendOpen = (trigger) => sendEvent('recipe_import_instructions_open', { location: 'after_ingredients', trigger_location: trigger, recipe_id: recipeId })
-
-  const toggle = () => {
-    if (!openRef.current) sendOpen('after_ingredients')
-    setPanel(!openRef.current)
-  }
-
-  useEffect(() => {
-    const onOpen = () => {
-      if (!openRef.current) {
-        sendOpen('bottom_import_control')
-        scrollAfterOpen.current = true
-        setPanel(true)
-      } else {
-        panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }
-    }
-    window.addEventListener('recipe-import:open', onOpen)
-    return () => window.removeEventListener('recipe-import:open', onOpen)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recipeId])
-
-  // Scroll once the steps are on the page, so the whole panel lands in view.
-  useEffect(() => {
-    if (open && scrollAfterOpen.current) {
-      scrollAfterOpen.current = false
-      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
-  }, [open])
-
+// The import steps shown when How to Import is tapped.
+function ImportSteps({ recipeId }) {
   return (
-    <div ref={panelRef} className="mb-4 rounded-2xl border border-gray-200 bg-gray-100 text-gray-900 scroll-mt-4">
-      <button
-        type="button"
-        onClick={toggle}
-        aria-expanded={open}
-        aria-controls="import-recipe-steps"
-        className="w-full flex items-center gap-2 px-4 py-3 text-left text-sm font-semibold"
+    <div id="import-recipe-steps" className="p-4 text-sm text-gray-700 leading-relaxed text-left">
+      <p className="font-semibold text-gray-900 mb-1">How to Import This Recipe</p>
+      <p className="mb-3">Save this recipe to your favorite recipe app in three simple steps.</p>
+      <ol className="space-y-2.5 mb-4">
+        <li><span className="font-semibold text-gray-900">1. Copy the Recipe Link</span><br />Copy the link to this recipe.</li>
+        <li><span className="font-semibold text-gray-900">2. Open Your Recipe App</span><br />Open your favorite recipe app that supports importing recipes from website links.</li>
+        <li><span className="font-semibold text-gray-900">3. Import the Recipe</span><br />Paste the copied link into your app’s recipe import feature.</li>
+      </ol>
+      <p className="font-semibold text-gray-900">Don’t have a recipe app?</p>
+      <a
+        href={MYRECIPE_HOME_URL}
+        onClick={() => sendEvent('recipe_import_discover_click', { location: 'import_instructions', destination: 'myrecipe_homepage', recipe_id: recipeId, transport_type: 'beacon' })}
+        className="font-semibold text-orange-700 hover:underline"
       >
-        <ImportIcon />
-        <span className="flex-1">How to Import This Recipe</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 text-gray-600 transition-transform ${open ? 'rotate-180' : ''}`}>
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </button>
-      {open && (
-        <div id="import-recipe-steps" className="px-4 pb-4 text-sm text-gray-700 leading-relaxed">
-          <p className="mb-3">Save this recipe to your favorite recipe app in three simple steps.</p>
-          <ol className="space-y-2.5 mb-4">
-            <li><span className="font-semibold text-gray-900">1. Copy the Recipe Link</span><br />Copy the link to this recipe.</li>
-            <li><span className="font-semibold text-gray-900">2. Open Your Recipe App</span><br />Open your favorite recipe app that supports importing recipes from website links.</li>
-            <li><span className="font-semibold text-gray-900">3. Import the Recipe</span><br />Paste the copied link into your app’s recipe import feature.</li>
-          </ol>
-          <p className="font-semibold text-gray-900">Don’t have a recipe app?</p>
-          <a
-            href={MYRECIPE_HOME_URL}
-            onClick={() => sendEvent('recipe_import_discover_click', { location: 'import_instructions', destination: 'myrecipe_homepage', recipe_id: recipeId, transport_type: 'beacon' })}
-            className="font-semibold text-orange-700 hover:underline"
-          >
-            Discover MyRecipe Companion&nbsp;→
-          </a>
-          <p className="text-gray-500 mt-0.5">More Than Recipes.</p>
-        </div>
-      )}
+        Discover MyRecipe Companion&nbsp;→
+      </a>
+      <p className="text-gray-500 mt-0.5">More Than Recipes.</p>
     </div>
   )
 }

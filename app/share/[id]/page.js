@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { RecipeShareView, ShareFooter, DifferentRecipeButton, ImportRecipePanel } from './SharePageEvents'
+import { RecipeShareView, ShareFooter, DifferentRecipeButton } from './SharePageEvents'
 
 const supabase = createClient(
   'https://epgtahifcphwjifxmxst.supabase.co',
@@ -201,9 +201,6 @@ export default async function SharePage({ params }) {
             </ul>
           </div>
         )}
-
-        {/* Black: How to Import This Recipe (collapsed until tapped) */}
-        <ImportRecipePanel recipeId={recipe.id} />
 
         {/* Instructions */}
         {instructions.length > 0 && (
