@@ -7,14 +7,14 @@ const supabase = createClient(
 )
 
 // Short hash of what the preview card shows, so an edited recipe gets a fresh image URL.
-// Tall recipe picture (Facebook photo posts / Pinterest), made by the website.
+// Tall recipe picture, made by the website. Pinterest gets the 2:3 version (&f=pin).
 // TALL_DESIGN matches the website's (lib/recipeCard/layout.ts) — bump both together.
-const TALL_DESIGN = 't2'
+const TALL_DESIGN = 't3' // t3 = full food photo + small Chef Jen watermark (Dec 2026)
 function tallImageUrl(id, title, photo) {
   const str = JSON.stringify([TALL_DESIGN, title, photo])
   let h = 0x811c9dc5
   for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) }
-  return `https://www.mycompanionapps.com/api/og/recipe/${id}/tall?v=${(h >>> 0).toString(36)}`
+  return `https://www.mycompanionapps.com/api/og/recipe/${id}/tall?v=${(h >>> 0).toString(36)}&f=pin`
 }
 
 // CARD_DESIGN matches the website's (lib/recipeCard/layout.ts) — bump both together.
@@ -151,7 +151,7 @@ export default async function SharePage({ params }) {
         )}
         {/* Pinterest: the tall recipe picture, offered when someone saves this page. Not shown on the page. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={pinImage} alt={recipe.title} data-pin-description={pinDescription} width={1080} height={1350} loading="lazy" style={{ display: 'none' }} />
+        <img src={pinImage} alt={recipe.title} data-pin-description={pinDescription} width={1000} height={1500} loading="lazy" style={{ display: 'none' }} />
 
         {/* Title + CTA */}
         <div className="mb-5">
