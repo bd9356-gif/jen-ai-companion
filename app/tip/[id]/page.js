@@ -5,7 +5,8 @@
 // app); only the one tip whose id is in the link is shown.
 
 import { createClient } from '@supabase/supabase-js'
-import { TipShareView, TipFooter } from './TipPageEvents'
+import { TipShareView, TipFooter, MoreAnswersButton } from './TipPageEvents'
+import { tipPictureUrl } from '@/lib/tip_picture'
 
 const supabase = createClient(
   'https://epgtahifcphwjifxmxst.supabase.co',
@@ -69,13 +70,16 @@ export async function generateMetadata({ params }) {
   if (!tip) return { title: 'Chef Jen Tip — MyRecipe Companion' }
   const heading = headingOf(tip)
   const description = summaryOf(tip.content) || 'A cooking tip from Chef Jen.'
+  // Link preview (Dec 2026): this question's own picture (same as the app's Share for Facebook
+  // picture) instead of the generic Cooking Tips artwork, which stays as the fallback.
+  const picture = await tipPictureUrl(tip.id)
   return {
     title: `${heading} — Chef Jen`,
     description,
     openGraph: {
       title: `${heading} — Chef Jen`,
       description,
-      images: [OG_IMAGE],
+      images: picture ? [{ url: picture, width: 1080, height: 1350, alt: heading }] : [OG_IMAGE],
       type: 'article',
       siteName: 'MyRecipe Companion',
     },
@@ -103,6 +107,8 @@ export default async function TipSharePage({ params }) {
 
   const heading = headingOf(tip)
   const blocks = toBlocks(tip.content)
+  // Pinterest: the question's 2:3 picture is what gets pinned from this page (not shown on it).
+  const pinPicture = await tipPictureUrl(tip.id, { format: 'pin' })
 
   return (
     <div className="min-h-screen bg-[#f5f0e8]">
@@ -112,6 +118,9 @@ export default async function TipSharePage({ params }) {
           👩‍🍳 Chef Jen Tip
         </div>
         <h1 className="text-2xl font-bold text-gray-900 leading-tight mb-4">{heading}</h1>
+
+        {/* Blue: more answers on the Featured Questions page (same button as shared recipe pages) */}
+        <MoreAnswersButton tipId={tip.id} />
 
         <div className="bg-white rounded-2xl border border-gray-200 p-5 mb-6 shadow-sm">
           {blocks.map((b, i) => {
@@ -129,7 +138,12 @@ export default async function TipSharePage({ params }) {
           })}
         </div>
 
-        {/* Footer: one invitation — More Than Recipes → MyRecipe Companion */}
+        {pinPicture && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={pinPicture} alt={heading} width={1000} height={1500} loading="lazy" style={{ display: 'none' }} />
+        )}
+
+        {/* Footer: the Chef Jen's Kitchen Coming Soon banner (components/MoreThanRecipesInvite) */}
         <TipFooter tipId={tip.id} />
 
         <div className="mt-6 pt-5 border-t border-gray-200">
