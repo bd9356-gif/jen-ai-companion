@@ -1,65 +1,59 @@
 'use client'
 
-// One invitation after a shared recipe or Chef Jen tip (Nov 2026): what the visitor came for
-// comes first; then one button (Visit MyRecipe Companion →) with one
-// supporting line beneath it, one destination — the MyRecipe Companion
-// product page (same tab). Same design and wording on recipe and tip pages.
-// GA4: myrecipe_homepage_click with cta_location more_than_recipes_footer and the page type
-// (source_type) plus the recipe or tip id, so recipe → product and tip → product can be compared.
+// One invitation after a shared recipe or Chef Jen tip (Dec 2026): what the visitor came for
+// comes first; then the Chef Jen's Kitchen Coming Soon banner (two lines, the whole banner one
+// link to mycompanionapps.com, same tab). Same design and wording on recipe and tip pages, and
+// the same as the banner on mycompanionapps.com/recipes and /tips. (Until Dec 2026 this was a
+// "Visit MyRecipe Companion →" button to the MyRecipe product page.)
+// GA4: kitchen_homepage_click with cta_location more_than_recipes_footer and the page type
+// (source_type) plus the recipe or tip id.
 
-const MYRECIPE_HOME_URL = 'https://mycompanionapps.com/myrecipe'
+const KITCHEN_HOME_URL = 'https://mycompanionapps.com'
 
-// `beside` (optional): a small secondary control shown next to the button (shared recipe pages
-// put How to Import there). Without it the footer is exactly as before.
+// `beside` (optional): a small secondary control shown next to the banner (shared recipe pages
+// put How to Import there). Without it the banner is centered on its own.
 export default function MoreThanRecipesInvite({ sourceType, params = {}, beside = null }) {
   function handleClick() {
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
-      window.gtag('event', 'myrecipe_homepage_click', {
+      window.gtag('event', 'kitchen_homepage_click', {
         cta_location: 'more_than_recipes_footer',
         source_type: sourceType,
         source_page: window.location.pathname,
         page_location: window.location.href,
-        destination_url: MYRECIPE_HOME_URL,
+        destination_url: KITCHEN_HOME_URL,
         transport_type: 'beacon',
         ...params,
       })
     }
   }
 
-  const button = (
+  // Same wording and look as the Coming Soon banner on mycompanionapps.com/recipes and /tips.
+  const banner = (
     <a
-      href={MYRECIPE_HOME_URL}
+      href={KITCHEN_HOME_URL}
       onClick={handleClick}
-      className="inline-flex items-center justify-center max-w-full min-h-[52px] px-5 py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white text-[17px] leading-snug font-bold shadow-md transition-colors"
-      style={{ textWrap: 'balance' }}
+      className="block max-w-[440px] w-full rounded-2xl border-[1.5px] border-[#E8590C] bg-[#FFF8EF] px-5 py-3 text-center no-underline shadow-sm"
     >
-      Visit MyRecipe Companion&nbsp;→
+      <span className="block text-[17px] leading-snug font-extrabold text-[#C8401A]">
+        Coming Soon — <span className="whitespace-nowrap">Chef Jen&rsquo;s Kitchen</span>
+      </span>
+      <span className="block text-[14px] leading-snug text-gray-700 mt-0.5">
+        Come explore the future of home cooking&nbsp;→
+      </span>
     </a>
-  )
-
-  const subtext = (
-    <p className="text-[16px] text-gray-600 leading-relaxed mt-4 max-w-md mx-auto">
-      Your AI Kitchen Assistant
-    </p>
   )
 
   return (
     <footer className="mt-10 pt-8 border-t border-gray-200 text-center px-2">
-      {/* Button first, then the one supporting line (Nov 2026). The label may wrap to two
-          balanced lines on a phone; "for You →" always stays together. */}
       {beside ? (
-        // Shared recipe pages: the small control on the left, the orange button (with its
-        // supporting line beneath it) on the right — one row on every screen size.
-        <div className="grid grid-cols-[auto_minmax(0,auto)] items-center justify-center gap-x-3 sm:gap-x-5">
+        // Shared recipe pages: on a phone the small control sits just above the banner; on wider
+        // screens it's on the left, the banner on the right.
+        <div className="flex flex-col items-center gap-y-4 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-5 max-w-[560px] mx-auto">
           <div className="flex justify-center">{beside}</div>
-          <div className="flex justify-center">{button}</div>
-          <div className="col-start-2">{subtext}</div>
+          <div className="w-full flex justify-center">{banner}</div>
         </div>
       ) : (
-        <>
-          {button}
-          {subtext}
-        </>
+        <div className="flex justify-center">{banner}</div>
       )}
     </footer>
   )
