@@ -110,14 +110,17 @@ function sendEvent(name, params) {
 }
 
 // Blue: below the description, above the Ingredients. Same size and shape as the orange button,
-// in white with a blue border. Goes to the MyRecipe Companion homepage (not the collection).
-// GA4: recipe_different_click (location top, destination myrecipe_homepage).
+// in white with a blue border. Goes to Chef Jen's featured recipes on mycompanionapps.com/recipes
+// (Dec 2026; until then the MyRecipe Companion homepage).
+// GA4: recipe_different_click (location top, destination featured_recipes).
+const FEATURED_RECIPES_URL = 'https://mycompanionapps.com/recipes'
+
 export function DifferentRecipeButton({ recipeId }) {
   return (
     <div className="mb-5 text-center px-2">
       <a
-        href={MYRECIPE_HOME_URL}
-        onClick={() => sendEvent('recipe_different_click', { location: 'top', destination: 'myrecipe_homepage', recipe_id: recipeId, transport_type: 'beacon' })}
+        href={FEATURED_RECIPES_URL}
+        onClick={() => sendEvent('recipe_different_click', { location: 'top', destination: 'featured_recipes', recipe_id: recipeId, transport_type: 'beacon' })}
         className="inline-flex items-center justify-center max-w-full min-h-[52px] px-5 py-3 rounded-2xl bg-white hover:bg-blue-50 border-2 border-blue-600 text-blue-600 text-[17px] leading-snug font-bold shadow-sm transition-colors"
         style={{ textWrap: 'balance' }}
       >
