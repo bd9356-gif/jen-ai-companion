@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import MoreThanRecipesInvite from '@/components/MoreThanRecipesInvite'
+import MoreThanRecipesInvite, { KitchenComingSoonBanner } from '@/components/MoreThanRecipesInvite'
 
 export function RecipeShareView({ recipeId, recipeTitle }) {
   useEffect(() => {
@@ -69,6 +69,7 @@ export function ShareFooter({ recipeId }) {
       <MoreThanRecipesInvite
         sourceType="recipe_share_page"
         params={{ recipe_id: recipeId }}
+        main={<DifferentRecipeLink recipeId={recipeId} />}
         beside={
           <button
             type="button"
@@ -115,9 +116,28 @@ function sendEvent(name, params) {
 // GA4: recipe_different_click (location top, destination featured_recipes).
 const FEATURED_RECIPES_URL = 'https://mycompanionapps.com/recipes'
 
+// Under the recipe's description (Dec 23, 2026): the Chef Jen's Kitchen Coming Soon banner,
+// so visitors see it without scrolling through the recipe. (Looking for a Different Recipe?
+// moved to the bottom, beside How to Import.)
+export function KitchenComingSoonTop({ recipeId }) {
+  return (
+    <div className="mb-5 flex justify-center px-2">
+      <KitchenComingSoonBanner sourceType="recipe_share_page" params={{ recipe_id: recipeId }} />
+    </div>
+  )
+}
+
 export function DifferentRecipeButton({ recipeId }) {
   return (
     <div className="mb-5 text-center px-2">
+      <DifferentRecipeLink recipeId={recipeId} />
+    </div>
+  )
+}
+
+// Same wording, look, link and GA4 event wherever it's shown.
+export function DifferentRecipeLink({ recipeId }) {
+  return (
       <a
         href={FEATURED_RECIPES_URL}
         onClick={() => sendEvent('recipe_different_click', { location: 'top', destination: 'featured_recipes', recipe_id: recipeId, transport_type: 'beacon' })}
@@ -126,7 +146,6 @@ export function DifferentRecipeButton({ recipeId }) {
       >
         Looking for a Different Recipe?&nbsp;→
       </a>
-    </div>
   )
 }
 

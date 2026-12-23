@@ -10,9 +10,9 @@
 
 const KITCHEN_HOME_URL = 'https://mycompanionapps.com'
 
-// `beside` (optional): a small secondary control shown next to the banner (shared recipe pages
-// put How to Import there). Without it the banner is centered on its own.
-export default function MoreThanRecipesInvite({ sourceType, params = {}, beside = null }) {
+// The Coming Soon banner on its own (Dec 23, 2026: shared recipe pages show it right under the
+// recipe's description). Same wording, look, link and GA4 event as in the footer.
+export function KitchenComingSoonBanner({ sourceType, params = {} }) {
   function handleClick() {
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
       window.gtag('event', 'kitchen_homepage_click', {
@@ -28,7 +28,7 @@ export default function MoreThanRecipesInvite({ sourceType, params = {}, beside 
   }
 
   // Same wording and look as the Coming Soon banner on mycompanionapps.com/recipes and /tips.
-  const banner = (
+  return (
     <a
       href={KITCHEN_HOME_URL}
       onClick={handleClick}
@@ -42,6 +42,14 @@ export default function MoreThanRecipesInvite({ sourceType, params = {}, beside 
       </span>
     </a>
   )
+}
+
+// `beside` (optional): a small secondary control shown next to the banner (shared recipe pages
+// put How to Import there). Without it the banner is centered on its own.
+// `main` (optional): shown in place of the Coming Soon banner (Dec 23, 2026: shared recipe pages
+// put Looking for a Different Recipe? here, since the banner moved up under the description).
+export default function MoreThanRecipesInvite({ sourceType, params = {}, beside = null, main = null }) {
+  const banner = main ?? <KitchenComingSoonBanner sourceType={sourceType} params={params} />
 
   return (
     <footer className="mt-10 pt-8 border-t border-gray-200 text-center px-2">

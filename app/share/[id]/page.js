@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { RecipeShareView, ShareFooter, DifferentRecipeButton } from './SharePageEvents'
+import { RecipeShareView, ShareFooter, KitchenComingSoonTop } from './SharePageEvents'
 
 const supabase = createClient(
   'https://epgtahifcphwjifxmxst.supabase.co',
@@ -181,8 +181,8 @@ export default async function SharePage({ params }) {
           <p className="text-gray-600 text-sm leading-relaxed mb-5">{recipe.description}</p>
         )}
 
-        {/* Blue: Looking for a Different Recipe? → MyRecipe Companion homepage */}
-        <DifferentRecipeButton recipeId={recipe.id} />
+        {/* Coming Soon — Chef Jen's Kitchen → mycompanionapps.com (Looking for a Different Recipe? is at the bottom) */}
+        <KitchenComingSoonTop recipeId={recipe.id} />
 
         {/* Ingredients */}
         {ingredients.length > 0 && (
@@ -219,7 +219,7 @@ export default async function SharePage({ params }) {
           </div>
         )}
 
-        {/* Footer: one invitation — More Than Recipes → MyRecipe Companion */}
+        {/* Footer: Looking for a Different Recipe? → Featured Recipes, with How to Import beside it */}
         <ShareFooter recipeId={recipe.id} />
 
       </main>
