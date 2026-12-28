@@ -2,8 +2,43 @@ import Anthropic from '@anthropic-ai/sdk'
 import { modelOptions, replyText } from '@/lib/claude_model'
 import { YoutubeTranscript } from 'youtube-transcript'
 import { checkRateLimit } from '@/lib/rate_limit'
+import { createClient } from '@supabase/supabase-js'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+
+// ── Chef Jen's Kitchen pictures (December 29, 2026) ──
+// A recipe sent from Chef Jen's Kitchen points at a picture in Kitchen's public storage
+// (kitchen-published). Kitchen keeps those only for a while, so MyRecipe copies the picture into
+// its own storage (personal_recipes) and keeps that copy instead — MyRecipe never depends on Kitchen
+// for a picture. Only Kitchen pictures are copied; other websites' pictures are unchanged.
+// If the copy fails, the import stops with a clear message (nothing is saved pointing at Kitchen).
+const SUPABASE_URL = 'https://epgtahifcphwjifxmxst.supabase.co'
+const KITCHEN_PICTURE_PREFIX = `${SUPABASE_URL}/storage/v1/object/public/kitchen-published/`
+const PICTURE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
+const PICTURE_MAX_BYTES = 8 * 1024 * 1024
+const PICTURE_COPY_FAILED = 'The recipe’s picture couldn’t be copied into MyRecipe, so nothing was imported. Please try again.'
+
+function isKitchenPicture(url) {
+  return typeof url === 'string' && url.startsWith(KITCHEN_PICTURE_PREFIX) && !url.includes('..')
+}
+
+/** Copies a Kitchen picture into MyRecipe's storage. Returns MyRecipe's public URL; throws on any failure. */
+async function copyKitchenPicture(url) {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!key) throw new Error('storage not configured')
+  const res = await fetch(url, { signal: AbortSignal.timeout(15000) })
+  if (!res.ok) throw new Error(`picture download ${res.status}`)
+  const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
+  const ext = PICTURE_TYPES[type]
+  if (!ext) throw new Error(`not a picture (${type || 'no type'})`)
+  const bytes = Buffer.from(await res.arrayBuffer())
+  if (!bytes.length || bytes.length > PICTURE_MAX_BYTES) throw new Error(`picture size ${bytes.length}`)
+  const sb = createClient(SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } })
+  const path = `recipe-photos/kitchen-imports/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`
+  const { error } = await sb.storage.from('personal_recipes').upload(path, bytes, { contentType: type, upsert: false })
+  if (error) throw new Error(`picture upload: ${error.message}`)
+  return sb.storage.from('personal_recipes').getPublicUrl(path).data.publicUrl
+}
 
 // Returns the 11-char video ID from youtu.be, watch?v=, or shorts/embed URLs.
 // Returns null for non-YouTube URLs so callers can fall back to HTML scraping.
@@ -464,6 +499,18 @@ If no recipe is found, return exactly: {"error": "No recipe found"}`
     // asking the model to pick one), fall back to whatever Claude returned.
     if (!result.error) {
       result.image = scrapedImage || result.image || ''
+
+      // A Chef Jen's Kitchen picture: keep MyRecipe's own copy, never Kitchen's address
+      if (isKitchenPicture(result.image)) {
+        try {
+          result.image = await copyKitchenPicture(result.image)
+        } catch (copyErr) {
+          console.error('[import-recipe] Kitchen picture not copied:', result.image, copyErr?.message || copyErr)
+          return Response.json({ error: PICTURE_COPY_FAILED }, { status: 502 })
+        }
+      }
+      // never leave a Kitchen address in the other image field either
+      if (isKitchenPicture(result.image_url)) delete result.image_url
 
       // Structured fields from JSON-LD (timing + nutrition + servings)
       // — the whole point of upgrade #1. We trust the site's labeled
