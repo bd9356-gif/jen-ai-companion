@@ -1,6 +1,8 @@
 'use client'
 // Share for a recipe in Recipe Vaults (December 28, 2026) — the iPhone app's options.
-//   Everyone: Share Picture (branded picture + caption), Share Full Recipe.
+//   Everyone: Share Picture (branded picture + caption), Share Full Recipe, Share to Facebook
+//   (caption copied + Facebook's share window with the recipe link — the Mac has no Facebook in
+//   its share menu).
 //   Bill's account only (as in the app): Share Picture opens the Picture Preview (title on/off),
 //   Copy Post – Kitchen Link, Copy Post – Full Recipe Link, Share to Pinterest, Copy Pinterest Details.
 // Wording and links come from lib/share/social.js (same as the app). Nothing is stored.
@@ -10,7 +12,7 @@ import ShareSheet, { ShareOption } from './ShareSheet'
 import OwnerPicturePreview from './OwnerPicturePreview'
 import {
   isOwner, caption, KITCHEN_LINK, pinterestDetails, pinterestDescription, pictureCaption,
-  fullRecipeShare, brandedPictureAddress, publishedLink, pinterestCreateUrl,
+  fullRecipeShare, brandedPictureAddress, publishedLink, pinterestCreateUrl, shortRecipeLink,
 } from '@/lib/share/social'
 import { copyText, sharePicture, shareText, openWindow } from '@/lib/share/deliver'
 
@@ -72,6 +74,15 @@ export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
     await copyText(pinterestDetails(recipe, link || KITCHEN_LINK))
     say('Pinterest details copied — title, description, keywords and link.')
   }
+  async function toFacebook() {
+    // Bill: his post caption with the full recipe link (or Kitchen link); everyone else: the
+    // Share Picture caption. Facebook's window shows the link with its preview picture.
+    const l = link === undefined ? await publishedLink(supabase, recipe.id) : link
+    const text = owner ? caption(recipe.title, l || KITCHEN_LINK) : pictureCaption(recipe)
+    await copyText(text)
+    openWindow(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(owner && l ? l : shortRecipeLink(recipe))}`)
+    say('Caption copied — paste it into your post.')
+  }
   function toPinterest() {
     openWindow(pinterestCreateUrl({
       url: link || KITCHEN_LINK,
@@ -83,7 +94,7 @@ export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
 
   if (preview) {
     return <OwnerPicturePreview recipe={recipe} link={link} onClose={onClose} onBack={() => setPreview(false)}
-      actions={{ copyKitchenPost, copyFullPost, copyPinterest, toPinterest }} notice={notice} setNotice={setNotice} />
+      actions={{ copyKitchenPost, copyFullPost, copyPinterest, toPinterest, toFacebook }} notice={notice} setNotice={setNotice} />
   }
 
   return (
@@ -92,6 +103,7 @@ export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
         🖼️ Share Picture{!owner && pictureState === 'loading' ? ' (preparing…)' : ''}
       </ShareOption>
       <ShareOption onClick={onShareFullRecipe}>📄 Share Full Recipe</ShareOption>
+      <ShareOption tone="blue" onClick={toFacebook}>👍 Share to Facebook</ShareOption>
       {owner && (
         <>
           <ShareOption onClick={copyKitchenPost}>📋 Copy Post – Kitchen Link</ShareOption>
