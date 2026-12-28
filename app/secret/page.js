@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 import UnifiedVideoPlayer from '@/components/UnifiedVideoPlayer'
 import ExpandableItem from '@/components/ExpandableItem'
 import VideoItem from '@/components/VideoItem'
+import RecipeShareMenu from '@/components/share/RecipeShareMenu'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -915,6 +916,7 @@ export default function MyRecipeVaultPage() {
   // the Portfolio opens as a 5-row scannable index — tap a row to drill in.
   const [portfolioOpenGroups, setPortfolioOpenGroups] = useState(() => new Set())
   const [viewing, setViewing] = useState(null)
+  const [shareMenuOpen, setShareMenuOpen] = useState(false)   // Share (website sharing, Dec 28 2026)
   const [showVideo, setShowVideo] = useState(true)
   const [searchTag, setSearchTag] = useState('')
   const [searchText, setSearchText] = useState('')
@@ -2388,6 +2390,7 @@ export default function MyRecipeVaultPage() {
       <div className="min-h-screen bg-white">
         {toastEl}
         {pasteTargetEl}
+        {shareMenuOpen && <RecipeShareMenu recipe={viewing} user={user} supabase={supabase} onClose={() => setShareMenuOpen(false)} />}
         <header className="bg-white border-b border-gray-100 sticky top-0 z-10">
           <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
             <button onClick={() => { setView('list'); setViewing(null); setEnhanceResult(null); setGeneratedInfo(null) }}
@@ -2437,20 +2440,14 @@ export default function MyRecipeVaultPage() {
               >
                 🥣 Mise En Place
               </button>
-              {/* 📤 Native share — iOS share sheet */}
-              {typeof navigator !== 'undefined' && navigator.share && (
-                <button
-                  onClick={() => {
-                    const url = `${window.location.origin}/share/${viewing.id}`
-                    navigator.share({ title: viewing.title, text: `${viewing.title} — Chef Jen approves ♥`, url })
-                      .catch(() => {})
-                  }}
-                  title="Share"
-                  className="text-sm font-semibold text-gray-500 border border-gray-200 rounded-lg px-2.5 py-1 hover:bg-gray-50"
-                >
-                  🔗
-                </button>
-              )}
+              {/* 📤 Share — the app's share options (website sharing, Dec 28 2026) */}
+              <button
+                onClick={() => setShareMenuOpen(true)}
+                title="Share"
+                className="text-xs font-semibold text-orange-700 border border-orange-200 rounded-lg px-2.5 py-1 hover:bg-orange-50"
+              >
+                Share
+              </button>
               {/* ⋯ overflow — opens a small popover with Edit, Chef Jen,
                   Cards, Delete. Backdrop click closes it. */}
               <div className="relative">
@@ -2490,7 +2487,7 @@ export default function MyRecipeVaultPage() {
                       <button role="menuitem" onClick={async () => { setActionsMenuOpen(false); const { error } = await supabase.from("personal_recipes").update({ is_in_social_share: true }).eq("id", viewing.id); if (error) { showToast("Could not promote"); return }; showToast("🎤 Added to Social Share ✓") }} className="w-full text-left text-sm font-semibold text-purple-600 px-4 py-2.5 hover:bg-purple-50">
                         📌 Share Later
                       </button>
-                      <button role="menuitem" onClick={() => { setActionsMenuOpen(false); const url = `${window.location.origin}/share/${viewing.id}`; if (navigator.share) { navigator.share({ title: viewing.title, text: `${viewing.title} — Chef Jen approves ♥`, url }).catch(() => {}) } else { window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank') } }} className="w-full text-left text-sm font-semibold text-blue-600 px-4 py-2.5 hover:bg-blue-50 border-t border-gray-100">
+                      <button role="menuitem" onClick={() => { setActionsMenuOpen(false); setShareMenuOpen(true) }} className="w-full text-left text-sm font-semibold text-blue-600 px-4 py-2.5 hover:bg-blue-50 border-t border-gray-100">
                         🔗 Share Now
                       </button>
                       {/* ── Manage ── */}

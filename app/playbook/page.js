@@ -5,6 +5,7 @@ import VideoItem from '@/components/VideoItem'
 import ExpandableItem from '@/components/ExpandableItem'
 import ChefJenItem from '@/components/ChefJenItem'
 import { instructionsToString } from '@/lib/normalize_instructions'
+import ChefJenTips from '@/components/share/ChefJenTips'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -920,9 +921,10 @@ export default function PlaybookPage() {
                 </div>
               </div>
             ) : (
-              /* Chef Notes tab — saved AI answers from Ask Chef Jennifer.
+              <>
+              {/* Chef Notes tab — saved AI answers from Ask Chef Jennifer.
                  Not a bucket (no move-between UX), it's a separate kind
-                 of content. Empty state routes users to /chef. */
+                 of content. Empty state routes users to /chef. */}
               <div className={`rounded-2xl ${NOTES_COLOR.border} ${NOTES_COLOR.body} overflow-hidden shadow-sm`}>
                 <div className={`${NOTES_COLOR.header} px-3 py-2.5`}>
                   <div className="flex items-center gap-2">
@@ -952,6 +954,9 @@ export default function PlaybookPage() {
                   )}
                 </div>
               </div>
+              {/* 💡 Chef Jen Tips — the app's tips, with Share (website sharing, Dec 28 2026) */}
+              <ChefJenTips supabase={supabase} userId={user?.id} />
+              </>
             )}
           </div>
         )}

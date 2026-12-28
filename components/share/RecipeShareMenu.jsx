@@ -1,0 +1,105 @@
+'use client'
+// Share for a recipe in Recipe Vaults (December 28, 2026) — the iPhone app's options.
+//   Everyone: Share Picture (branded picture + caption), Share Full Recipe.
+//   Bill's account only (as in the app): Share Picture opens the Picture Preview (title on/off),
+//   Copy Post – Kitchen Link, Copy Post – Full Recipe Link, Share to Pinterest, Copy Pinterest Details.
+// Wording and links come from lib/share/social.js (same as the app). Nothing is stored.
+
+import { useEffect, useRef, useState } from 'react'
+import ShareSheet, { ShareOption } from './ShareSheet'
+import OwnerPicturePreview from './OwnerPicturePreview'
+import {
+  isOwner, caption, KITCHEN_LINK, pinterestDetails, pinterestDescription, pictureCaption,
+  fullRecipeShare, brandedPictureAddress, publishedLink, pinterestCreateUrl,
+} from '@/lib/share/social'
+import { copyText, sharePicture, shareText, openWindow } from '@/lib/share/deliver'
+
+const COPIED = 'Post copied — paste it into Facebook or Pinterest.'
+const NOT_PUBLISHED = 'This recipe isn’t published on the website yet. Use Kitchen Link.'
+
+async function plainPictureFile(recipe) {
+  // the branded picture (logo); otherwise the recipe photo — as the app does for everyone
+  for (const src of [`/api/share-picture?kind=recipe&id=${recipe.id}`, recipe.photo_url]) {
+    if (!src || (!src.startsWith('/') && !src.startsWith('http'))) continue
+    try {
+      const res = await fetch(src, { cache: 'no-store' })
+      const type = res.headers.get('content-type') || ''
+      if (res.ok && type.startsWith('image/')) return new File([await res.blob()], 'Chef-Jen-Recipe.jpg', { type })
+    } catch {}
+  }
+  return null
+}
+
+export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
+  const owner = isOwner(user)
+  const [notice, setNotice] = useState(null)
+  const [preview, setPreview] = useState(false)
+  const [link, setLink] = useState(undefined)          // undefined = still looking; null = not published
+  const pictureRef = useRef(null)                      // prepared so the share sheet opens on the tap
+  const [pictureState, setPictureState] = useState('loading')
+
+  useEffect(() => {
+    let live = true
+    publishedLink(supabase, recipe.id).then((l) => { if (live) setLink(l) })
+    if (!owner) plainPictureFile(recipe).then((f) => { if (live) { pictureRef.current = f; setPictureState(f ? 'ready' : 'none') } })
+    return () => { live = false }
+  }, [recipe.id])
+
+  const say = (msg) => setNotice(msg)
+
+  async function onSharePicture() {
+    if (owner) { setPreview(true); return }
+    const text = pictureCaption(recipe)
+    const file = pictureRef.current || await plainPictureFile(recipe)
+    await copyText(text)
+    if (!file) { say('The picture couldn’t be loaded. The caption is copied.'); return }
+    const how = await sharePicture(file, text)
+    say(how === 'downloaded' ? 'Picture saved to Downloads. Caption copied — paste it into your post.' : 'Caption copied — paste it into your post.')
+  }
+
+  async function onShareFullRecipe() {
+    const how = await shareText(fullRecipeShare(recipe))
+    if (how === 'copied') say('Recipe link copied.')
+  }
+
+  async function copyKitchenPost() { await copyText(caption(recipe.title, KITCHEN_LINK)); say(COPIED) }
+  async function copyFullPost() {
+    const l = link === undefined ? await publishedLink(supabase, recipe.id) : link
+    if (!l) { say(NOT_PUBLISHED); return }
+    await copyText(caption(recipe.title, l)); say(COPIED)
+  }
+  async function copyPinterest() {
+    await copyText(pinterestDetails(recipe, link || KITCHEN_LINK))
+    say('Pinterest details copied — title, description, keywords and link.')
+  }
+  function toPinterest() {
+    openWindow(pinterestCreateUrl({
+      url: link || KITCHEN_LINK,
+      media: brandedPictureAddress(recipe.id),
+      description: `${recipe.title} — ${pinterestDescription(recipe)}`,
+    }))
+    say('Pinterest opened in a new window — check the Pin, then publish it there.')
+  }
+
+  if (preview) {
+    return <OwnerPicturePreview recipe={recipe} link={link} onClose={onClose} onBack={() => setPreview(false)}
+      actions={{ copyKitchenPost, copyFullPost, copyPinterest, toPinterest }} notice={notice} setNotice={setNotice} />
+  }
+
+  return (
+    <ShareSheet title="Share Recipe" subtitle={recipe.title} notice={notice} onClose={onClose}>
+      <ShareOption tone="orange" onClick={onSharePicture} disabled={!owner && pictureState === 'loading'}>
+        🖼️ Share Picture{!owner && pictureState === 'loading' ? ' (preparing…)' : ''}
+      </ShareOption>
+      <ShareOption onClick={onShareFullRecipe}>📄 Share Full Recipe</ShareOption>
+      {owner && (
+        <>
+          <ShareOption onClick={copyKitchenPost}>📋 Copy Post – Kitchen Link</ShareOption>
+          <ShareOption onClick={copyFullPost} disabled={link === undefined}>📋 Copy Post – Full Recipe Link</ShareOption>
+          <ShareOption tone="red" onClick={toPinterest} disabled={link === undefined}>📌 Share to Pinterest</ShareOption>
+          <ShareOption onClick={copyPinterest} disabled={link === undefined}>📝 Copy Pinterest Details</ShareOption>
+        </>
+      )}
+    </ShareSheet>
+  )
+}
