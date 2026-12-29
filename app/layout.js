@@ -96,16 +96,51 @@ export default function RootLayout({ children }) {
         `}} />
       </head>
       <body style={{overflowX: 'hidden', width: '100%'}}>
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-YWGNHS7MP7"
-          strategy="afterInteractive"
-        />
         <Script id="google-analytics" strategy="afterInteractive">
           {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-YWGNHS7MP7');
+            // Google Analytics (GA4 G-YWGNHS7MP7). Analytics cleanup, December 29, 2026:
+            // recipe.mycompanionapps.com is a private publishing system, so only its PUBLIC pages
+            // are counted — recipe share pages (/share, /r), tip pages (/tip, /t) and recipe cards
+            // (/card) — and only on the real address (never Vercel preview addresses). Every other
+            // page (Recipe Vault, My Studio, Chef Jennifer, MyKitchen, Sign In, the home page…) is
+            // not counted. A browser marked "this is me" (mycompanionapps.com/api/internal?set=on,
+            // cookie mca_internal) sends traffic_type=internal, removed by the GA4 data filter.
+            // window['ga-disable-…'] is Google's own switch; it's set before every page change.
+            (function () {
+              var ID = 'G-YWGNHS7MP7';
+              var REAL = location.hostname === 'recipe.mycompanionapps.com';
+              var PUBLIC = /^\\/(share|r|tip|t|card)\\//;
+              var internal = /(?:^|;\\s*)mca_internal=1(?:;|$)/.test(document.cookie);
+              window.dataLayer = window.dataLayer || [];
+              window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+              function counted(path) { return REAL && PUBLIC.test(path); }
+              function pathOf(url) { try { return new URL(String(url), location.href).pathname; } catch (e) { return location.pathname; } }
+              var loaded = false;
+              function update() {
+                var ok = counted(location.pathname);
+                window['ga-disable-' + ID] = !ok;
+                if (ok && !loaded) {
+                  loaded = true;
+                  var s = document.createElement('script');
+                  s.async = true;
+                  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
+                  document.head.appendChild(s);
+                  gtag('js', new Date());
+                  gtag('config', ID, internal ? { traffic_type: 'internal' } : {});
+                }
+              }
+              ['pushState', 'replaceState'].forEach(function (k) {
+                var orig = history[k];
+                history[k] = function (state, unused, url) {
+                  if (url != null) window['ga-disable-' + ID] = !counted(pathOf(url));
+                  var result = orig.apply(this, arguments);
+                  update();
+                  return result;
+                };
+              });
+              window.addEventListener('popstate', function () { update(); }, true);
+              update();
+            })();
           `}
         </Script>
         <PurchasesProvider>{children}

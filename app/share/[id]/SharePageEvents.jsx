@@ -50,7 +50,7 @@ export function LearnMoreButton({ recipeId, recipeTitle }) {
 // Tapping it opens the import steps right below, on this page, and scrolls them into view;
 // tapping again closes them. (The panel that used to sit under the Ingredients was removed.)
 // GA4: recipe_import_instructions_open (trigger_location bottom_import_control), only when
-// opening; recipe_import_discover_click for the Discover MyRecipe Companion link inside.
+// opening; recipe_import_discover_click for the Discover Chef Jen’s Kitchen link inside (was MyRecipe Companion until Dec 29, 2026).
 export function ShareFooter({ recipeId }) {
   const [open, setOpen] = useState(false)
   const stepsRef = useRef(null)
@@ -102,7 +102,7 @@ function ImportIcon() {
 
 // Shared recipe page choices (Dec 2, 2026). The recipe stays first; visitors get three choices:
 // blue (a different recipe), and at the bottom How to Import beside the orange button.
-const MYRECIPE_HOME_URL = 'https://mycompanionapps.com/myrecipe'
+const KITCHEN_HOME = 'https://mycompanionapps.com/'   // Chef Jen's Kitchen home page (Dec 29, 2026; was /myrecipe)
 
 function sendEvent(name, params) {
   if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
@@ -162,13 +162,13 @@ function ImportSteps({ recipeId }) {
       </ol>
       <p className="font-semibold text-gray-900">Don’t have a recipe app?</p>
       <a
-        href={MYRECIPE_HOME_URL}
-        onClick={() => sendEvent('recipe_import_discover_click', { location: 'import_instructions', destination: 'myrecipe_homepage', recipe_id: recipeId, transport_type: 'beacon' })}
+        href={KITCHEN_HOME}
+        onClick={() => sendEvent('recipe_import_discover_click', { location: 'import_instructions', destination: 'kitchen_homepage', recipe_id: recipeId, transport_type: 'beacon' })}
         className="font-semibold text-orange-700 hover:underline"
       >
-        Discover MyRecipe Companion&nbsp;→
+        Discover Chef Jen’s Kitchen&nbsp;→
       </a>
-      <p className="text-gray-500 mt-0.5">More Than Recipes.</p>
+      <p className="text-gray-500 mt-0.5">Your AI Cooking Companion.</p>
     </div>
   )
 }
