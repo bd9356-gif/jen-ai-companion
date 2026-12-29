@@ -70,8 +70,12 @@ export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
     if (!l) { say(NOT_PUBLISHED); return }
     await copyText(caption(recipe.title, l)); say(COPIED)
   }
+  // Pinterest (website, Dec 28 2026): the recipe's page on mycompanionapps.com when published;
+  // otherwise its full recipe page here (recipe.mycompanionapps.com/r/<code>), so every Pin leads
+  // to the whole recipe. (The app still uses the Kitchen link when not published.)
+  const pinterestLink = () => link || shortRecipeLink(recipe)
   async function copyPinterest() {
-    await copyText(pinterestDetails(recipe, link || KITCHEN_LINK))
+    await copyText(pinterestDetails(recipe, pinterestLink()))
     say('Pinterest details copied — title, description, keywords and link.')
   }
   async function toFacebook() {
@@ -85,7 +89,7 @@ export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
   }
   function toPinterest() {
     openWindow(pinterestCreateUrl({
-      url: link || KITCHEN_LINK,
+      url: pinterestLink(),
       media: brandedPictureAddress(recipe.id),
       description: `${recipe.title} — ${pinterestDescription(recipe)}`,
     }))
