@@ -4,7 +4,8 @@
 //   (caption copied + Facebook's share window with the recipe link — the Mac has no Facebook in
 //   its share menu).
 //   Bill's account only (as in the app): Share Picture opens the Picture Preview (title on/off),
-//   Copy Post – Kitchen Link, Copy Post – Full Recipe Link, Share to Pinterest, Copy Pinterest Details.
+//   Copy Post – Kitchen Link, Copy Post – Full Recipe Link, Copy Post – Recipe Page Link (Dec 29),
+//   Share to Pinterest, Copy Pinterest Details.
 // Wording and links come from lib/share/social.js (same as the app). Nothing is stored.
 
 import { useEffect, useRef, useState } from 'react'
@@ -70,6 +71,9 @@ export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
     if (!l) { say(NOT_PUBLISHED); return }
     await copyText(caption(recipe.title, l)); say(COPIED)
   }
+  // Copy Post – Recipe Page Link (Dec 29, 2026): the caption with the short recipe page link
+  // (recipe.mycompanionapps.com/r/<code>), which opens the full recipe with its How to Import steps.
+  async function copyRecipePagePost() { await copyText(caption(recipe.title, shortRecipeLink(recipe))); say(COPIED) }
   // Pinterest (website, Dec 28 2026): the recipe's page on mycompanionapps.com when published;
   // otherwise its full recipe page here (recipe.mycompanionapps.com/r/<code>), so every Pin leads
   // to the whole recipe. (The app still uses the Kitchen link when not published.)
@@ -98,7 +102,7 @@ export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
 
   if (preview) {
     return <OwnerPicturePreview recipe={recipe} link={link} onClose={onClose} onBack={() => setPreview(false)}
-      actions={{ copyKitchenPost, copyFullPost, copyPinterest, toPinterest, toFacebook }} notice={notice} setNotice={setNotice} />
+      actions={{ copyKitchenPost, copyFullPost, copyRecipePagePost, copyPinterest, toPinterest, toFacebook }} notice={notice} setNotice={setNotice} />
   }
 
   return (
@@ -112,6 +116,7 @@ export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
         <>
           <ShareOption onClick={copyKitchenPost}>📋 Copy Post – Kitchen Link</ShareOption>
           <ShareOption onClick={copyFullPost} disabled={link === undefined}>📋 Copy Post – Full Recipe Link</ShareOption>
+          <ShareOption onClick={copyRecipePagePost}>📋 Copy Post – Recipe Page Link</ShareOption>
           <ShareOption tone="red" onClick={toPinterest} disabled={link === undefined}>📌 Share to Pinterest</ShareOption>
           <ShareOption onClick={copyPinterest} disabled={link === undefined}>📝 Copy Pinterest Details</ShareOption>
         </>

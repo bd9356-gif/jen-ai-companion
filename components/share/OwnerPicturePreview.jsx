@@ -76,6 +76,7 @@ export default function OwnerPicturePreview({ recipe, link, onClose, onBack, act
       </div>
       <ShareOption onClick={actions.copyKitchenPost}>📋 Copy Post – Kitchen Link</ShareOption>
       <ShareOption onClick={actions.copyFullPost} disabled={link === undefined}>📋 Copy Post – Full Recipe Link</ShareOption>
+      <ShareOption onClick={actions.copyRecipePagePost}>📋 Copy Post – Recipe Page Link</ShareOption>
       <ShareOption tone="blue" onClick={actions.toFacebook}>👍 Share to Facebook</ShareOption>
       <ShareOption tone="red" onClick={actions.toPinterest} disabled={link === undefined}>📌 Share to Pinterest</ShareOption>
       <ShareOption onClick={actions.copyPinterest} disabled={link === undefined}>📝 Copy Pinterest Details</ShareOption>
