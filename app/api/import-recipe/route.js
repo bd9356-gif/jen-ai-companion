@@ -66,6 +66,21 @@ async function fetchYouTubeContent(videoId) {
   return { content, thumbnail }
 }
 
+// The recipe's source address without tracking codes (December 29, 2026). Facebook adds ?fbclid=…
+// to every link opened from it, newsletters and ads add utm_… and similar; those were being saved in
+// the recipe's notes as a very long address. Only known tracking parameters are removed — anything
+// the page needs (e.g. ?id=123) stays. Falls back to the address as given if it can't be read.
+const TRACKING_PARAM = /^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|igshid|igsh|mc_cid|mc_eid|_ga|_gl|yclid|twclid|ttclid|li_fat_id|mkt_tok|ref_src|s_cid|si)$/i
+function cleanSourceUrl(raw) {
+  try {
+    const u = new URL(String(raw).trim())
+    for (const key of [...u.searchParams.keys()]) if (TRACKING_PARAM.test(key)) u.searchParams.delete(key)
+    let out = u.toString()
+    if (!u.search) out = out.replace(/\?$/, '')
+    return out
+  } catch { return raw }
+}
+
 // Best-effort image URL extraction from page HTML.
 // Prefers JSON-LD recipe image, then og:image, then twitter:image.
 function extractImageUrl(html, baseUrl) {
@@ -513,12 +528,14 @@ If no recipe is found, return exactly: {"error": "No recipe found"}`
       }
     }
     // Add source URL attribution to family_notes for web imports
+    // (the address is saved without tracking codes like ?fbclid=… — December 29, 2026)
     if (url && result && !String(result.family_notes || '').includes('Source:')) {
       try {
-        const domain = new URL(url).hostname.replace('www.', '')
+        const clean = cleanSourceUrl(url)
+        const domain = new URL(clean).hostname.replace('www.', '')
         const existing = (result.family_notes || '').trim()
-        result.family_notes = existing ? `${existing}\n\nSource: ${url}` : `Source: ${url}`
-        result.source_url = url
+        result.family_notes = existing ? `${existing}\n\nSource: ${clean}` : `Source: ${clean}`
+        result.source_url = clean
         result.source_domain = domain
       } catch {}
     }
