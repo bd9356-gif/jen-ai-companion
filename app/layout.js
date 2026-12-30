@@ -125,7 +125,9 @@ export default function RootLayout({ children }) {
                   s.async = true;
                   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
                   document.head.appendChild(s);
-                  gtag('js', new Date());
+                  // marked browsers: traffic_type on every event, as Google documents (Dec 30, 2026)
+                if (internal) gtag('set', { traffic_type: 'internal' });
+                gtag('js', new Date());
                   gtag('config', ID, internal ? { traffic_type: 'internal' } : {});
                 }
               }
