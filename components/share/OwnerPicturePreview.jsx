@@ -1,19 +1,20 @@
 'use client'
-// Picture Preview (Bill's account; December 28, 2026) — the iPhone app's OwnerShareView: the branded
-// picture (food photo + Chef Jen logo) with the recipe title added on top, Show Recipe Title on/off
-// (remembered, on by default, like the app), the Copy Post / Pinterest buttons, Share Picture and
-// Download Picture. Share stays off unless the branded picture loaded, so a picture without the
-// logo can't be posted by accident.
+// Picture Preview (Bill's account) — the branded picture (food photo + Chef Jen logo) with the
+// recipe title added on top, Show Recipe Title on/off (remembered, on by default, like the app).
+// Phase 1B (Dec 31 2026): opened from Facebook (Picture + Full Recipe Link / Picture + Collection
+// Link — with a ready-to-paste caption) or General Sharing (Share Picture, no caption).
+// Facebook ignores text handed to it by apps, so the caption is copied for pasting.
+// Share stays off unless the branded picture loaded, so a picture without the logo can't be posted.
 
 import { useEffect, useState } from 'react'
 import ShareSheet, { ShareOption } from './ShareSheet'
 import { renderBranded } from '@/lib/share/titleOverlay'
-import { loadImage, canvasFile, sharePicture, download } from '@/lib/share/deliver'
+import { loadImage, canvasFile, sharePicture, download, copyText, openWindow } from '@/lib/share/deliver'
 
 const KEY = 'ownerShareShowTitle'
 const readShowTitle = () => { try { return localStorage.getItem(KEY) !== 'false' } catch { return true } }
 
-export default function OwnerPicturePreview({ recipe, link, onClose, onBack, actions, notice, setNotice }) {
+export default function OwnerPicturePreview({ recipe, title = 'Picture Preview', caption = null, onClose, onBack, notice, setNotice }) {
   const [base, setBase] = useState(null)
   const [state, setState] = useState('loading')       // loading | ready | failed
   const [showTitle, setShowTitle] = useState(true)
@@ -46,14 +47,28 @@ export default function OwnerPicturePreview({ recipe, link, onClose, onBack, act
     try { localStorage.setItem(KEY, String(next)) } catch {}
   }
 
+  // Facebook modes: copy the caption first (on the tap, so the clipboard allows it).
+  async function copyCaption() {
+    if (!caption) return false
+    await copyText(await caption())
+    return true
+  }
   async function share() {
     if (!view?.file) return
+    const copied = await copyCaption()
     const how = await sharePicture(view.file)
-    if (how === 'downloaded') setNotice('Picture saved to Downloads.')
+    if (how === 'downloaded') setNotice(copied ? 'Picture saved to Downloads. Caption copied — paste it into your post.' : 'Picture saved to Downloads.')
+    else if (copied) setNotice('Caption copied — paste it into your Facebook post.')
+  }
+  async function save() {
+    if (!view?.file) return
+    const copied = await copyCaption()
+    download(view.file)
+    setNotice(copied ? 'Picture saved to Downloads. Caption copied — paste it into your post.' : 'Picture saved to Downloads.')
   }
 
   return (
-    <ShareSheet title="Picture Preview" subtitle={recipe.title} notice={notice} onClose={onClose} wide>
+    <ShareSheet title={title} subtitle={recipe.title} notice={notice} onClose={onClose} wide>
       <div className="p-4 border-t-0">
         {state === 'loading' && <div className="h-72 flex items-center justify-center text-sm text-gray-500">Preparing the picture…</div>}
         {state === 'failed' && (
@@ -74,14 +89,14 @@ export default function OwnerPicturePreview({ recipe, link, onClose, onBack, act
           </button>
         </label>
       </div>
-      <ShareOption onClick={actions.copyKitchenPost}>📋 Copy Post – Kitchen Link</ShareOption>
-      <ShareOption onClick={actions.copyFullPost} disabled={link === undefined}>📋 Copy Post – Full Recipe Link</ShareOption>
-      <ShareOption onClick={actions.copyRecipePagePost}>📋 Copy Post – Recipe Page Link</ShareOption>
-      <ShareOption tone="blue" onClick={actions.toFacebook}>👍 Share to Facebook</ShareOption>
-      <ShareOption tone="red" onClick={actions.toPinterest} disabled={link === undefined}>📌 Share to Pinterest</ShareOption>
-      <ShareOption onClick={actions.copyPinterest} disabled={link === undefined}>📝 Copy Pinterest Details</ShareOption>
-      <ShareOption tone="orange" onClick={share} disabled={!view?.file}>📤 Share Picture</ShareOption>
-      <ShareOption onClick={() => view?.file && download(view.file)} disabled={!view?.file}>⬇️ Download Picture</ShareOption>
+      {caption && (
+        <ShareOption onClick={async () => { await copyCaption(); setNotice('Caption copied — paste it into your Facebook post.') }}>📋 Copy Caption</ShareOption>
+      )}
+      <ShareOption tone="orange" onClick={share} disabled={!view?.file}>📤 Share Picture{caption ? ' + Copy Caption' : ''}</ShareOption>
+      <ShareOption onClick={save} disabled={!view?.file}>⬇️ Download Picture{caption ? ' + Copy Caption' : ''}</ShareOption>
+      {caption && (
+        <ShareOption tone="blue" onClick={() => openWindow('https://www.facebook.com/')}>👍 Open Facebook</ShareOption>
+      )}
       <ShareOption onClick={onBack}>← Back to Share options</ShareOption>
     </ShareSheet>
   )
