@@ -3,20 +3,14 @@
 //   Everyone (unchanged, as in the iPhone app): Share Picture (branded picture + caption),
 //   Share Full Recipe, Share to Facebook (caption copied + Facebook's share window — the Mac has
 //   no Facebook in its share menu).
-//   Bill's account (simplified, Phase 1B — Dec 31 2026):
-//     Facebook — Picture + Full Recipe Link · Picture + Collection Link
-//     Pinterest — Share Pinterest Picture · Copy Title · Copy Description with Keywords · Copy Recipe URL
-//     General Sharing — Share Picture · Share Full Recipe
-//   Every recipe link comes from one rule, recipeLink() in lib/share/social.js.
+//   Bill's account: Social Media Publishing (components/share/OwnerPublishing.jsx, Jan 2027) —
+//     Facebook, Pinterest and General Sharing screens; every button does one thing.
 // Wording and links come from lib/share/social.js. Nothing is stored.
 
 import { useEffect, useRef, useState } from 'react'
 import ShareSheet, { ShareOption } from './ShareSheet'
-import OwnerPicturePreview from './OwnerPicturePreview'
-import {
-  isOwner, caption, pictureCaption, fullRecipeShare, brandedPictureAddress,
-  pinterestCreateUrl, shortRecipeLink, recipeLink, collectionCaption, pinterestDescriptionWithKeywords,
-} from '@/lib/share/social'
+import OwnerPublishing from './OwnerPublishing'
+import { isOwner, pictureCaption, fullRecipeShare, shortRecipeLink } from '@/lib/share/social'
 import { copyText, sharePicture, shareText, openWindow } from '@/lib/share/deliver'
 
 async function plainPictureFile(recipe) {
@@ -32,21 +26,14 @@ async function plainPictureFile(recipe) {
   return null
 }
 
-function Section({ children }) {
-  return <p className="px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wide text-gray-400 border-t border-gray-100 first:border-t-0">{children}</p>
-}
-
 export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
   const owner = isOwner(user)
   const [notice, setNotice] = useState(null)
-  const [preview, setPreview] = useState(null)         // Bill: null | 'full' | 'collection' | 'general'
-  const [link, setLink] = useState(undefined)          // the recipe's link (one rule); undefined = still looking
   const pictureRef = useRef(null)                      // prepared so the share sheet opens on the tap
   const [pictureState, setPictureState] = useState('loading')
 
   useEffect(() => {
     let live = true
-    if (owner) recipeLink(supabase, recipe).then((l) => { if (live) setLink(l) })
     if (!owner) plainPictureFile(recipe).then((f) => { if (live) { pictureRef.current = f; setPictureState(f ? 'ready' : 'none') } })
     return () => { live = false }
   }, [recipe.id])
@@ -61,12 +48,12 @@ export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
     shared.current = true
     try { await supabase.from('personal_recipes').update({ sharing_enabled: true }).eq('id', recipe.id).eq('sharing_enabled', false) } catch {}
   }
-  const act = (fn) => async (...args) => { await markShared(); return fn(...args) }
-  const ownerLink = async () => link || await recipeLink(supabase, recipe)
+  // The action starts straight from the tap (Safari only allows the share sheet then); Shared is
+  // switched on alongside it, not before it.
+  const act = (fn) => (...args) => { const result = fn(...args); markShared(); return result }
 
   // ── Everyone ──
   async function onSharePicture() {
-    if (owner) { setPreview('general'); return }
     const text = pictureCaption(recipe)
     const file = pictureRef.current || await plainPictureFile(recipe)
     await copyText(text)
@@ -87,44 +74,8 @@ export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
     say('Caption copied — paste it into your post.')
   }
 
-  // ── Bill: Pinterest ──
-  async function toPinterest() {
-    openWindow(pinterestCreateUrl({
-      url: await ownerLink(),
-      media: brandedPictureAddress(recipe.id),
-      description: pinterestDescriptionWithKeywords(recipe),
-    }))
-    say('Pinterest opened in a new window — check the Pin, then publish it there.')
-  }
-  async function copyTitle() { await copyText(recipe.title); say('Title copied.') }
-  async function copyDescription() { await copyText(pinterestDescriptionWithKeywords(recipe)); say('Description with keywords copied.') }
-  async function copyUrl() { await copyText(await ownerLink()); say('Recipe URL copied.') }
-
-  if (owner && preview) {
-    const facebook = preview === 'full' || preview === 'collection'
-    return <OwnerPicturePreview recipe={recipe} onClose={onClose} onBack={() => { setPreview(null); setNotice(null) }}
-      title={preview === 'full' ? 'Picture + Full Recipe Link' : preview === 'collection' ? 'Picture + Collection Link' : 'Share Picture'}
-      caption={facebook ? async () => preview === 'full' ? caption(recipe.title, await ownerLink()) : collectionCaption(recipe.title) : null}
-      notice={notice} setNotice={setNotice} />
-  }
-
-  if (owner) {
-    return (
-      <ShareSheet title="Share Recipe" subtitle={recipe.title} notice={notice} onClose={onClose}>
-        <Section>Facebook</Section>
-        <ShareOption tone="blue" onClick={act(() => { setNotice(null); setPreview('full') })}>🖼️ Picture + Full Recipe Link</ShareOption>
-        <ShareOption tone="blue" onClick={act(() => { setNotice(null); setPreview('collection') })}>🖼️ Picture + Collection Link</ShareOption>
-        <Section>Pinterest</Section>
-        <ShareOption tone="red" onClick={act(toPinterest)}>🖼️ Share Pinterest Picture</ShareOption>
-        <ShareOption onClick={copyTitle}>📋 Copy Title</ShareOption>
-        <ShareOption onClick={copyDescription}>📋 Copy Description with Keywords</ShareOption>
-        <ShareOption onClick={act(copyUrl)}>📋 Copy Recipe URL</ShareOption>
-        <Section>General Sharing</Section>
-        <ShareOption tone="orange" onClick={act(onSharePicture)}>🖼️ Share Picture</ShareOption>
-        <ShareOption onClick={act(onShareFullRecipe)}>📄 Share Full Recipe</ShareOption>
-      </ShareSheet>
-    )
-  }
+  // Bill: Social Media Publishing — Facebook, Pinterest and General Sharing screens (Jan 2027).
+  if (owner) return <OwnerPublishing recipe={recipe} supabase={supabase} onClose={onClose} />
 
   return (
     <ShareSheet title="Share Recipe" subtitle={recipe.title} notice={notice} onClose={onClose}>
