@@ -34,11 +34,15 @@ export function KitchenComingSoonBanner({ sourceType, params = {} }) {
       onClick={handleClick}
       className="block max-w-[440px] w-full rounded-2xl border-[1.5px] border-[#E8590C] bg-[#FFF8EF] px-5 py-3 text-center no-underline shadow-sm"
     >
+      {/* Launched (Jan 2027): was "Coming Soon — Chef Jen's Kitchen / Come explore the future of home cooking". */}
       <span className="block text-[17px] leading-snug font-extrabold text-[#C8401A]">
-        Coming Soon — <span className="whitespace-nowrap">Chef Jen&rsquo;s Kitchen</span>
+        <span className="whitespace-nowrap">Chef Jen&rsquo;s Kitchen</span>
       </span>
       <span className="block text-[14px] leading-snug text-gray-700 mt-0.5">
-        Come explore the future of home cooking&nbsp;→
+        Just imagine what you and Chef Jen could create together.
+      </span>
+      <span className="block text-[15px] leading-snug font-bold text-[#C8401A] mt-1.5">
+        Discover Chef Jen&rsquo;s Kitchen&nbsp;→
       </span>
     </a>
   )
