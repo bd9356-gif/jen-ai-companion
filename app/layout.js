@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono, Caveat } from "next/font/google";
 import Script from "next/script";
 import PurchasesProvider from "@/components/PurchasesProvider";
+import StudioGate from "@/components/StudioGate";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -28,14 +29,16 @@ const caveat = Caveat({
 export const metadata = {
   verification: { other: { "p:domain_verify": "1849040e58f1fd56cee76fc2e7b37f08" } },
   metadataBase: new URL("https://recipe.mycompanionapps.com"),
-  title: "MyRecipe Companion",
+  // Chef Jen's Studio (Phase 2, Dec 31 2026) — the private publishing workspace. Shared recipe and
+  // tip pages set their own titles.
+  title: "Chef Jen’s Studio",
   description:
-    "A cozy cooking companion — save recipes, plan meals, learn new skills, and cook alongside an AI chef.",
-  applicationName: "MyRecipe Companion",
+    "Chef Jen’s private workspace for recipes, cooking questions and publishing.",
+  applicationName: "Chef Jen’s Studio",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "MyRecipe",
+    title: "Studio",
     statusBarStyle: "default",
   },
   formatDetection: {
@@ -145,7 +148,7 @@ export default function RootLayout({ children }) {
             })();
           `}
         </Script>
-        <PurchasesProvider>{children}
+        <PurchasesProvider><StudioGate>{children}</StudioGate>
         <script dangerouslySetInnerHTML={{__html: `if(window.location.search.includes('openExternal=1')){var c=window.location.href.replace('?openExternal=1','').replace('&openExternal=1','');window.open(c,'_blank');}`}} /></PurchasesProvider></body>
     </html>
   );

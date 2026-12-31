@@ -1,7 +1,7 @@
 export default function manifest() {
   return {
-    name: 'MyRecipe Companion',
-    short_name: 'MyRecipe',
+    name: 'Chef Jen’s Studio',
+    short_name: 'Studio',
     description:
       'A cozy cooking companion — save recipes, plan meals, learn new skills, and cook alongside an AI chef.',
     start_url: '/',

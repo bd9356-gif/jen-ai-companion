@@ -303,7 +303,7 @@ export default function KitchenPage() {
             className="w-16 h-16 shrink-0"
           />
           <div className="min-w-0">
-            <h1 className="text-lg font-bold text-gray-900 leading-tight">MyRecipe Companion</h1>
+            <h1 className="text-lg font-bold text-gray-900 leading-tight">Chef Jen’s Studio</h1>
             <p className="text-sm text-gray-500 mt-0.5 leading-snug">Where your cooking life and your learning journey meet.</p>
           </div>
         </div>

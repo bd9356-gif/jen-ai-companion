@@ -10,6 +10,19 @@ const nextConfig = {
   // is mostly lenient but some validators fail on the wrong content
   // type. The file lives at public/.well-known/apple-app-site-association
   // with no extension; this header config makes Next serve it correctly.
+  // Chef Jen's Studio (Phase 2 Step 1, Dec 31 2026): consumer features hidden from the interface.
+  // Their pages forward to the Studio home; the code and data are kept (temporary redirects, so
+  // any of them can come back). Public pages, /api, /secret, /chef, /playbook, /import, /print,
+  // /profile and /recipes are not touched.
+  async redirects() {
+    const hidden = ['/cards', '/meal-plan', '/shopping-list', '/videos', '/guides', '/browse', '/education',
+      '/study', '/weeklyplan', '/pricing', '/paywall', '/shortcut', '/notes', '/skills', '/chef-notes',
+      '/chef-recipes', '/picks', '/admin/featured', '/admin/library']
+    return hidden.flatMap((p) => [
+      { source: p, destination: '/kitchen', permanent: false },
+      { source: `${p}/:rest*`, destination: '/kitchen', permanent: false },
+    ])
+  },
   async headers() {
     return [
       {

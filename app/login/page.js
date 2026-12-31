@@ -243,7 +243,7 @@ export default function LoginPage() {
               height="96"
               className="w-24 h-24 shrink-0"
             />
-            <span className="text-stone-900 text-2xl font-bold tracking-tight whitespace-nowrap">MyRecipe Companion</span>
+            <span className="text-stone-900 text-2xl font-bold tracking-tight whitespace-nowrap">Chef Jen’s Studio</span>
           </a>
         </div>
       </header>
