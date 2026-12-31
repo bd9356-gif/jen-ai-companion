@@ -3,11 +3,11 @@
 //
 // • No Apple, Google or Microsoft buttons (those stay in Chef Jen's Kitchen and the MyRecipe app,
 //   which have their own sign-in screens — the shared sign-in system itself is unchanged).
-// • shouldCreateUser: false — this page never creates an account. An address that isn't already an
-//   account gets no email and nothing is created.
-// • The owner's email address is not written anywhere in this page. Every request gets the same
-//   reply ("If this address can sign in to the Studio, a link is on its way"), so the page never
-//   reveals which addresses have accounts.
+// • The link is sent by the server (app/api/studio-login) and ONLY to the Studio owner's address,
+//   which the server looks up from his account ID — it isn't written in any page code. Other
+//   addresses, including other existing accounts, get no email; nothing is ever created
+//   (shouldCreateUser: false). Every request gets the same reply, so the page never reveals
+//   whose address is whose.
 // • After signing in, every Studio page checks the account ID (components/StudioGate.jsx), and the
 //   database only hands an account its own recipes.
 
@@ -25,16 +25,6 @@ function detectInAppBrowser() {
   if (/iPhone|iPad|iPod/i.test(ua) && !/Safari\//i.test(ua)) return 'an in-app browser'
   if (/Android.*;\s*wv\)/i.test(ua)) return 'an in-app browser'
   return null
-}
-
-// Keep ?next= so the link lands back on the page you were trying to open.
-function nextSuffix() {
-  if (typeof window === 'undefined') return ''
-  try {
-    const raw = new URLSearchParams(window.location.search).get('next')
-    if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return ''
-    return `?next=${encodeURIComponent(raw)}`
-  } catch { return '' }
 }
 
 export default function LoginPage() {
@@ -58,22 +48,20 @@ export default function LoginPage() {
     const address = email.trim()
     if (!address) return
     setSending(true)
-    const { error } = await supabase.auth.signInWithOtp({
-      email: address,
-      options: {
-        shouldCreateUser: false, // never create an account from the Studio
-        emailRedirectTo: `${window.location.origin}/auth/callback${nextSuffix()}`,
-      },
-    })
+    // The server sends the link only to the Studio owner's address (app/api/studio-login).
+    let status = 0
+    try {
+      const nextRaw = new URLSearchParams(window.location.search).get('next') || ''
+      const res = await fetch('/api/studio-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: address, next: nextRaw }),
+      })
+      status = res.status
+    } catch { status = 0 }
     setSending(false)
-    // "Signups not allowed" (an address without an account) gets the same reply as success, so
-    // the page doesn't reveal which addresses have accounts. Only real trouble is shown.
-    if (error && !/signup|not allowed|not found/i.test(error.message || '')) {
-      setProblem(/rate|too many|seconds/i.test(error.message || '')
-        ? 'Please wait a minute before asking for another link.'
-        : 'The link couldn’t be sent. Please try again.')
-      return
-    }
+    if (status === 429) { setProblem('Please wait a minute before asking for another link.'); return }
+    if (status !== 200) { setProblem('The link couldn’t be sent. Please try again.'); return }
     setSent(true)
   }
 
