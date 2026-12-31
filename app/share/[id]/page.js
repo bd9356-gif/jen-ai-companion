@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { RecipeShareView, ShareFooter, KitchenComingSoonTop } from './SharePageEvents'
 import RecipeUnavailable from './RecipeUnavailable'
+import SendToRecipeApp from './SendToRecipeApp'
 
 const supabase = createClient(
   'https://epgtahifcphwjifxmxst.supabase.co',
@@ -184,6 +185,9 @@ export default async function SharePage({ params }) {
         )}
 
         {/* Coming Soon — Chef Jen's Kitchen → mycompanionapps.com (Looking for a Different Recipe? is at the bottom) */}
+        {/* Send to Recipe App — the clean recipe address to the phone's share menu (Jan 2027) */}
+        <SendToRecipeApp recipeId={recipe.id}
+          url={recipe.web_slug ? `https://mycompanionapps.com/recipes/${recipe.web_slug}` : `https://recipe.mycompanionapps.com/r/${String(recipe.id).toLowerCase().slice(0, 8)}`} />
         <KitchenComingSoonTop recipeId={recipe.id} />
 
         {/* Ingredients */}
