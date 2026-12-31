@@ -269,7 +269,7 @@ export default function LoginPage() {
 
           <div className="text-center mb-5">
             <h1 className="text-2xl font-bold text-stone-900">Welcome back</h1>
-            <p className="text-stone-500 mt-1">Sign in to your kitchen</p>
+            <p className="text-stone-500 mt-1">Sign in to your Studio</p>
           </div>
 
           {error && (
@@ -380,7 +380,7 @@ export default function LoginPage() {
           )}
 
           <p className="text-center text-xs text-stone-400 mt-6">
-            New here? Signing in with any option creates your account automatically.
+            Chef Jen’s Studio is a private workspace.
           </p>
         </div>
       </main>
