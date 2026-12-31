@@ -1,6 +1,5 @@
 import { Geist, Geist_Mono, Caveat } from "next/font/google";
 import Script from "next/script";
-import PurchasesProvider from "@/components/PurchasesProvider";
 import StudioGate from "@/components/StudioGate";
 import "./globals.css";
 
@@ -148,8 +147,8 @@ export default function RootLayout({ children }) {
             })();
           `}
         </Script>
-        <PurchasesProvider><StudioGate>{children}</StudioGate>
-        <script dangerouslySetInnerHTML={{__html: `if(window.location.search.includes('openExternal=1')){var c=window.location.href.replace('?openExternal=1','').replace('&openExternal=1','');window.open(c,'_blank');}`}} /></PurchasesProvider></body>
+        <StudioGate>{children}</StudioGate>
+        <script dangerouslySetInnerHTML={{__html: `if(window.location.search.includes('openExternal=1')){var c=window.location.href.replace('?openExternal=1','').replace('&openExternal=1','');window.open(c,'_blank');}`}} /></body>
     </html>
   );
 }

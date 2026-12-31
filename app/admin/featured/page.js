@@ -1,4 +1,5 @@
 'use client'
+import { isStudioOwner } from '@/lib/studioOwner'
 import { useEffect, useState, useCallback } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
@@ -24,7 +25,7 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 )
 
-const ADMIN_EMAIL = 'bd9356@gmail.com'
+// Owner check by account ID (lib/studioOwner.js) — no email address in page code (Jan 2027).
 
 function viewCount(n) {
   if (!n) return ''
@@ -58,7 +59,7 @@ export default function AdminFeaturedPage() {
         window.location.href = `/login?next=${next}`
         return
       }
-      if (session.user?.email !== ADMIN_EMAIL) {
+      if (!isStudioOwner(session.user?.id)) {
         window.location.href = '/kitchen'
         return
       }

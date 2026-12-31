@@ -16,7 +16,7 @@ First visit? Jump to "Start here" below — it'll get you oriented in five
 minutes. Been here before? "What's new" is current.
 
 Anything confusing, broken, or delightful — text me or email
-bd9356@gmail.com. Brutal honesty welcome.`
+support@mycompanionapps.com. Brutal honesty welcome.`
 
 const START_HERE = [
   'Sign in with Gmail, Microsoft (Outlook/Hotmail/Live), or your email. No password — magic-link.',
@@ -54,7 +54,7 @@ const KNOWN_QUIRKS = [
 
 const FEEDBACK = {
   text: 'Found something broken, confusing, or delightful? Text Bill or email',
-  email: 'bd9356@gmail.com',
+  email: 'support@mycompanionapps.com',
 }
 
 /* ───────────────────────────────────────────────────────────── */
