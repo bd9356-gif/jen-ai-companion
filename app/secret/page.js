@@ -7,6 +7,8 @@ import UnifiedVideoPlayer from '@/components/UnifiedVideoPlayer'
 import ExpandableItem from '@/components/ExpandableItem'
 import VideoItem from '@/components/VideoItem'
 import RecipeShareMenu from '@/components/share/RecipeShareMenu'
+import PostingDates from '@/components/share/PostingDates'
+import { loadPostingDates } from '@/lib/share/postingDates'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -857,6 +859,8 @@ export default function MyRecipeVaultPage() {
   const { tier, limits } = useSubscription()
   const [user, setUser] = useState(null)
   const [recipes, setRecipes] = useState([])
+  // Studio posting dates (Jan 2027): { [recipe id]: { facebook, pinterest } } — private table, display only.
+  const [postingDates, setPostingDates] = useState({})
   const [notes, setNotes] = useState([])
   const [educationVideos, setEducationVideos] = useState([])
   const [loading, setLoading] = useState(true)
@@ -1428,6 +1432,7 @@ export default function MyRecipeVaultPage() {
   }
 
   async function loadRecipes(userId) {
+    loadPostingDates(supabase, 'recipe').then(setPostingDates) // Studio posting dates (display only)
     // Soft-delete filter — only show recipes the user hasn't deleted.
     // Migration 020 added the `deleted_at` column; older rows have it
     // NULL by default, so the filter is a no-op for pre-migration data.
@@ -2394,7 +2399,8 @@ export default function MyRecipeVaultPage() {
       <div className="min-h-screen bg-white">
         {toastEl}
         {pasteTargetEl}
-        {shareMenuOpen && <RecipeShareMenu recipe={viewing} user={user} supabase={supabase} onClose={() => setShareMenuOpen(false)} />}
+        {shareMenuOpen && <RecipeShareMenu recipe={viewing} user={user} supabase={supabase} onClose={() => setShareMenuOpen(false)}
+          onPostingChange={(id, d) => setPostingDates((m) => ({ ...m, [id]: d }))} />}
         <header className="bg-white border-b border-gray-100 sticky top-0 z-10">
           <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
             <button onClick={() => { setView('list'); setViewing(null); setEnhanceResult(null); setGeneratedInfo(null) }}
@@ -2543,6 +2549,7 @@ export default function MyRecipeVaultPage() {
           <div className="absolute bottom-0 left-0 right-0 pointer-events-none">
             <div className="max-w-2xl mx-auto px-4 pb-3 sm:pb-4">
               <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-tight drop-shadow-lg line-clamp-2">{viewing.title}</h1>
+              <PostingDates dates={postingDates[viewing.id]} light className="mt-1" />
               {viewing.description && (
                 <p className="text-xs sm:text-sm text-white/90 mt-1 line-clamp-3 drop-shadow">{viewing.description}</p>
               )}
@@ -4399,6 +4406,7 @@ export default function MyRecipeVaultPage() {
                           <div className="bg-red-600 h-1.5" />
                           <div className="px-3 pt-3 pb-1">
                             <p className="font-bold text-xs text-gray-900 leading-snug line-clamp-2 min-h-[2rem]">{recipe.title}</p>
+                            <PostingDates dates={postingDates[recipe.id]} className="mt-1" />
                           </div>
                           <div className="px-3 pb-3">
                             {recipe.photo_url ? (

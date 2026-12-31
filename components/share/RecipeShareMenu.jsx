@@ -26,7 +26,7 @@ async function plainPictureFile(recipe) {
   return null
 }
 
-export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
+export default function RecipeShareMenu({ recipe, user, supabase, onClose, onPostingChange }) {
   const owner = isOwner(user)
   const [notice, setNotice] = useState(null)
   const pictureRef = useRef(null)                      // prepared so the share sheet opens on the tap
@@ -75,7 +75,7 @@ export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
   }
 
   // Bill: Social Media Publishing — Facebook, Pinterest and General Sharing screens (Jan 2027).
-  if (owner) return <OwnerPublishing recipe={recipe} supabase={supabase} onClose={onClose} />
+  if (owner) return <OwnerPublishing kind="recipe" item={recipe} supabase={supabase} onClose={onClose} onPostingChange={onPostingChange} />
 
   return (
     <ShareSheet title="Share Recipe" subtitle={recipe.title} notice={notice} onClose={onClose}>
