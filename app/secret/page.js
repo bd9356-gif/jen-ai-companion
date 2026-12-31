@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState, useRef } from 'react'
 import { useSubscription } from '@/lib/useSubscription'
+import { tierFor, isStudioOwner } from '@/lib/studioOwner'
 import { createClient } from '@supabase/supabase-js'
 import UnifiedVideoPlayer from '@/components/UnifiedVideoPlayer'
 import ExpandableItem from '@/components/ExpandableItem'
@@ -1721,7 +1722,7 @@ export default function MyRecipeVaultPage() {
   async function loadImportUsage(userId) {
     const monthKey = new Date().toISOString().slice(0, 7)
     const { data: subData } = await supabase.from('user_subscriptions').select('tier, expires_at').eq('user_id', userId).maybeSingle()
-    const tier = (subData?.tier && subData?.expires_at && new Date(subData.expires_at) > new Date()) ? subData.tier : 'free'
+    const tier = tierFor(userId, subData) // Studio owner: always 'pro'
     setImportTier(tier)
     if (tier === 'free') {
       const { data: usageData } = await supabase.from('user_usage').select('import_count').eq('user_id', userId).eq('month', monthKey).maybeSingle()
@@ -1733,7 +1734,7 @@ export default function MyRecipeVaultPage() {
     if (!form.title.trim()) return
     // Check recipe vault limit — query subscription directly
     const { data: subData } = await supabase.from('user_subscriptions').select('tier, expires_at').eq('user_id', user.id).maybeSingle()
-    const activeTier = (subData?.tier && subData?.expires_at && new Date(subData.expires_at) > new Date()) ? subData.tier : 'free'
+    const activeTier = tierFor(user.id, subData) // Studio owner: always 'pro'
     const recipeLimit = activeTier === 'free' ? 15 : Infinity
     if (recipeLimit !== Infinity && recipes.length >= recipeLimit) {
       window.location.href = '/paywall'
@@ -1937,7 +1938,7 @@ export default function MyRecipeVaultPage() {
     if (!recipe) return
     // Check photo limit — query subscription directly
     const { data: photoSubData } = await supabase.from('user_subscriptions').select('tier, expires_at').eq('user_id', user.id).maybeSingle()
-    const photoTier = (photoSubData?.tier && photoSubData?.expires_at && new Date(photoSubData.expires_at) > new Date()) ? photoSubData.tier : 'free'
+    const photoTier = tierFor(user.id, photoSubData) // Studio owner: always 'pro'
     if (photoTier === 'free') {
       window.location.href = '/paywall'
       return
@@ -2225,7 +2226,7 @@ export default function MyRecipeVaultPage() {
     if (user) {
       const monthKey = new Date().toISOString().slice(0, 7)
       const { data: impSubData } = await supabase.from('user_subscriptions').select('tier, expires_at').eq('user_id', user.id).maybeSingle()
-      const impTier = (impSubData?.tier && impSubData?.expires_at && new Date(impSubData.expires_at) > new Date()) ? impSubData.tier : 'free'
+      const impTier = tierFor(user.id, impSubData) // Studio owner: always 'pro'
       const importLimit = impTier === 'free' ? 3 : Infinity
       const { data: usageData } = await supabase.from('user_usage').select('import_count').eq('user_id', user.id).eq('month', monthKey).maybeSingle()
       const importCount = usageData?.import_count || 0
@@ -2233,8 +2234,11 @@ export default function MyRecipeVaultPage() {
         window.location.href = '/paywall'
         return
       }
-      const { error: rpcError } = await supabase.rpc('increment_import_count', { p_user_id: user.id, p_month: monthKey })
-      if (!rpcError) setImportUsage(prev => prev + 1)
+      // Consumer import counting — not for the Studio owner.
+      if (!isStudioOwner(user.id)) {
+        const { error: rpcError } = await supabase.rpc('increment_import_count', { p_user_id: user.id, p_month: monthKey })
+        if (!rpcError) setImportUsage(prev => prev + 1)
+      }
     }
 
     setImporting(true)

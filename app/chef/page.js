@@ -5,6 +5,7 @@ import { normalizeInstructionsArray, instructionsToString } from '@/lib/normaliz
 import { searchLibrary } from '@/lib/library_search'
 import { pickPrompts } from '@/lib/chef_prompt_bank'
 import { useSubscription, LIMITS } from '@/lib/useSubscription'
+import { isStudioOwner } from '@/lib/studioOwner'
 
 /* ─────────────────────────────────────────────────────────────
    Chef Jennifer — single chat-first surface (Cooking School #2).
@@ -149,18 +150,20 @@ export default function ChefPage() {
       setAskServings(true)
       return
     }
-    // Check Chef Jen usage limit
-    const monthKey = new Date().toISOString().slice(0, 7)
-    const { data: usage } = await supabase.from('user_usage').select('chef_jen_count').eq('user_id', user?.id).eq('month', monthKey).maybeSingle()
-    const count = usage?.chef_jen_count || 0
-    const chefJenLimit = limits?.chefJen ?? 2
-    if (count >= chefJenLimit) {
-      window.location.href = '/paywall'
-      return
+    // Check Chef Jen usage limit — consumer plans only; the Studio owner has no limit (lib/studioOwner.js).
+    if (!isStudioOwner(user?.id)) {
+      const monthKey = new Date().toISOString().slice(0, 7)
+      const { data: usage } = await supabase.from('user_usage').select('chef_jen_count').eq('user_id', user?.id).eq('month', monthKey).maybeSingle()
+      const count = usage?.chef_jen_count || 0
+      const chefJenLimit = limits?.chefJen ?? 2
+      if (count >= chefJenLimit) {
+        window.location.href = '/paywall'
+        return
+      }
+      // Increment usage
+      await supabase.from('user_usage').upsert({ user_id: user.id, month: monthKey, chef_jen_count: count + 1 }, { onConflict: 'user_id,month' })
+      setChefJenCount(count + 1)
     }
-    // Increment usage
-    await supabase.from('user_usage').upsert({ user_id: user.id, month: monthKey, chef_jen_count: count + 1 }, { onConflict: 'user_id,month' })
-    setChefJenCount(count + 1)
     // Allow callers (the Practice button) to switch mode and send in one
     // step. State updates are queued, so we use the local `useMode` value
     // throughout this fn rather than reading `mode` from state mid-flight.
