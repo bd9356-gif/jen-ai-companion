@@ -52,6 +52,16 @@ export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
   }, [recipe.id])
 
   const say = (msg) => setNotice(msg)
+
+  // Sharing a recipe switches its Shared on (Phase 1 switch-over), so the link it sends works.
+  // Only the recipe's owner can do this (database rules); nothing happens if it's already on.
+  const shared = useRef(false)
+  async function markShared() {
+    if (shared.current) return
+    shared.current = true
+    try { await supabase.from('personal_recipes').update({ sharing_enabled: true }).eq('id', recipe.id).eq('sharing_enabled', false) } catch {}
+  }
+  const act = (fn) => async (...args) => { await markShared(); return fn(...args) }
   const ownerLink = async () => link || await recipeLink(supabase, recipe)
 
   // ── Everyone ──
@@ -102,27 +112,27 @@ export default function RecipeShareMenu({ recipe, user, supabase, onClose }) {
     return (
       <ShareSheet title="Share Recipe" subtitle={recipe.title} notice={notice} onClose={onClose}>
         <Section>Facebook</Section>
-        <ShareOption tone="blue" onClick={() => { setNotice(null); setPreview('full') }}>🖼️ Picture + Full Recipe Link</ShareOption>
-        <ShareOption tone="blue" onClick={() => { setNotice(null); setPreview('collection') }}>🖼️ Picture + Collection Link</ShareOption>
+        <ShareOption tone="blue" onClick={act(() => { setNotice(null); setPreview('full') })}>🖼️ Picture + Full Recipe Link</ShareOption>
+        <ShareOption tone="blue" onClick={act(() => { setNotice(null); setPreview('collection') })}>🖼️ Picture + Collection Link</ShareOption>
         <Section>Pinterest</Section>
-        <ShareOption tone="red" onClick={toPinterest}>🖼️ Share Pinterest Picture</ShareOption>
+        <ShareOption tone="red" onClick={act(toPinterest)}>🖼️ Share Pinterest Picture</ShareOption>
         <ShareOption onClick={copyTitle}>📋 Copy Title</ShareOption>
         <ShareOption onClick={copyDescription}>📋 Copy Description with Keywords</ShareOption>
-        <ShareOption onClick={copyUrl}>📋 Copy Recipe URL</ShareOption>
+        <ShareOption onClick={act(copyUrl)}>📋 Copy Recipe URL</ShareOption>
         <Section>General Sharing</Section>
-        <ShareOption tone="orange" onClick={onSharePicture}>🖼️ Share Picture</ShareOption>
-        <ShareOption onClick={onShareFullRecipe}>📄 Share Full Recipe</ShareOption>
+        <ShareOption tone="orange" onClick={act(onSharePicture)}>🖼️ Share Picture</ShareOption>
+        <ShareOption onClick={act(onShareFullRecipe)}>📄 Share Full Recipe</ShareOption>
       </ShareSheet>
     )
   }
 
   return (
     <ShareSheet title="Share Recipe" subtitle={recipe.title} notice={notice} onClose={onClose}>
-      <ShareOption tone="orange" onClick={onSharePicture} disabled={pictureState === 'loading'}>
+      <ShareOption tone="orange" onClick={act(onSharePicture)} disabled={pictureState === 'loading'}>
         🖼️ Share Picture{pictureState === 'loading' ? ' (preparing…)' : ''}
       </ShareOption>
-      <ShareOption onClick={onShareFullRecipe}>📄 Share Full Recipe</ShareOption>
-      <ShareOption tone="blue" onClick={toFacebook}>👍 Share to Facebook</ShareOption>
+      <ShareOption onClick={act(onShareFullRecipe)}>📄 Share Full Recipe</ShareOption>
+      <ShareOption tone="blue" onClick={act(toFacebook)}>👍 Share to Facebook</ShareOption>
     </ShareSheet>
   )
 }

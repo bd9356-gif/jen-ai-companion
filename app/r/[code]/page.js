@@ -3,9 +3,9 @@
 // It shows the recipe's share page directly (no redirect): Facebook's share screen
 // silently refuses to post when the link in the text redirects somewhere else.
 // Lookup: supabase/022_recipe_short_links.sql (recipe_by_short_code).
-import { notFound } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
 import SharePage, { generateMetadata as shareMetadata } from '../../share/[id]/page'
+import RecipeUnavailable from '../../share/[id]/RecipeUnavailable'
 
 const supabase = createClient(
   'https://epgtahifcphwjifxmxst.supabase.co',
@@ -23,13 +23,13 @@ async function recipeIdFor(code) {
 export async function generateMetadata({ params }) {
   const { code } = await params
   const id = await recipeIdFor(code)
-  if (!id) return { title: 'Recipe Not Found' }
+  if (!id) return { title: 'Recipe No Longer Available', robots: { index: false, follow: false } }
   return shareMetadata({ params: Promise.resolve({ id }) })
 }
 
 export default async function ShortRecipePage({ params }) {
   const { code } = await params
   const id = await recipeIdFor(code)
-  if (!id) notFound()
+  if (!id) return <RecipeUnavailable recipeRef={String(code || '').toLowerCase().slice(0, 8)} />
   return SharePage({ params: Promise.resolve({ id }) })
 }

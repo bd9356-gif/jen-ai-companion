@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { RecipeShareView, ShareFooter, KitchenComingSoonTop } from './SharePageEvents'
+import RecipeUnavailable from './RecipeUnavailable'
 
 const supabase = createClient(
   'https://epgtahifcphwjifxmxst.supabase.co',
@@ -30,15 +31,18 @@ export async function generateMetadata({ params }) {
   const { id } = await params
   const { data: recipe, error: recipeError } = await supabase
     .from('personal_recipes')
-    .select('title, description, photo_url, ingredients, servings, prep_time_minutes, cook_time_minutes, total_time_minutes, difficulty')
+    .select('title, description, photo_url, ingredients, servings, prep_time_minutes, cook_time_minutes, total_time_minutes, difficulty, sharing_enabled')
     .eq('id', id)
     .is('deleted_at', null)
     .single()
 
-  if (!recipe) return { title: 'Recipe Not Found' }
+  // Not Shared or gone: the "no longer available" page (Phase 1 switch-over). Share pages are
+  // never offered to search engines — the recipe's permanent page is the one for Google.
+  if (!recipe || recipe.sharing_enabled !== true) return { title: 'Recipe No Longer Available', robots: { index: false, follow: false } }
 
   return {
     title: `${recipe.title} — MyRecipe Companion`,
+    robots: { index: false, follow: true },
     description: recipe.description || 'A recipe made with Chef Jen ♥',
     openGraph: {
       title: recipe.title,
@@ -68,17 +72,9 @@ export default async function SharePage({ params }) {
     .single()
 
   console.log('share page - id:', id, 'recipe:', recipe, 'error:', recipeError)
-  if (!recipe) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-        <div className="text-center">
-          <p className="text-5xl mb-4">🍽</p>
-          <h1 className="text-xl font-bold text-gray-900 mb-2">Recipe Not Found</h1>
-          <p className="text-gray-500 text-sm">This recipe may have been removed.</p>
-        </div>
-      </div>
-    )
-  }
+  // Only Shared recipes are shown (Phase 1 switch-over). Anything else — switched off, deleted or
+  // unknown — gets the branded "no longer available" page, with the safety-net GA4 event.
+  if (!recipe || recipe.sharing_enabled !== true) return <RecipeUnavailable recipeRef={String(id).toLowerCase().slice(0, 8)} />
 
   const ingredients = Array.isArray(recipe.ingredients)
     ? recipe.ingredients
