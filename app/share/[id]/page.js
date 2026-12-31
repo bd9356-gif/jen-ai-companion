@@ -96,31 +96,37 @@ export default async function SharePage({ params }) {
     typeof ing === 'string' ? ing : `${ing.measure || ing.amount || ''} ${ing.name || ''}`.trim()
   )
 
-  const toISODuration = (minutes) =>
-    minutes != null && minutes > 0 ? `PT${minutes}M` : undefined
+  // Standard recipe data (schema.org Recipe) — the same format as the working recipe pages on
+  // mycompanionapps.com/recipes/<slug> (Crab-Stuffed Salmon, Dec 29 2026), which import cleanly
+  // into recipe apps (Mela etc.). Numbered steps, the page's own address, a full photo address,
+  // and Chef Jen's Kitchen as author/publisher on Bill's recipes only; customer recipes keep the
+  // existing author. Nothing on the page looks different.
+  const SITE = 'https://recipe.mycompanionapps.com'
+  const OWNER_USER_ID = '7f021ea0-eade-4a67-8dfb-fb62aa56ec0e' // Bill's account (not a secret)
+  const isOwnerRecipe = String(recipe.user_id || '').toLowerCase() === OWNER_USER_ID
+  const brand = { '@type': 'Organization', name: 'Chef Jen’s Kitchen', url: 'https://mycompanionapps.com' }
+  const iso = (m) => (m && m > 0 ? `PT${Math.round(m)}M` : undefined)
+  const photo = recipe.photo_url ? new URL(recipe.photo_url, SITE).toString() : undefined
+  const category = { 'everyday-favorites': 'Everyday Favorites', 'crowd-pleaser-classics': 'Crowd-Pleaser Classics' }[recipe.web_collection]
 
   const recipeSchema = {
-    '@context': 'https://schema.org/',
+    '@context': 'https://schema.org',
     '@type': 'Recipe',
     name: recipe.title,
     description: recipe.description || undefined,
-    image: recipe.photo_url ? [recipe.photo_url] : undefined,
+    image: photo ? [photo] : undefined,
+    recipeCategory: category,
+    recipeYield: recipe.servings ? `${recipe.servings} servings` : undefined,
+    prepTime: iso(recipe.prep_time_minutes),
+    cookTime: iso(recipe.cook_time_minutes),
+    totalTime: iso(recipe.total_time_minutes || ((recipe.prep_time_minutes || 0) + (recipe.cook_time_minutes || 0)) || null),
     recipeIngredient: ingredientStrings.length > 0 ? ingredientStrings : undefined,
     recipeInstructions: instructions.length > 0
-      ? instructions.map((step) => ({ '@type': 'HowToStep', text: step }))
+      ? instructions.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text }))
       : undefined,
-    prepTime: toISODuration(recipe.prep_time_minutes),
-    cookTime: toISODuration(recipe.cook_time_minutes),
-    totalTime: toISODuration(recipe.total_time_minutes),
-    recipeYield: recipe.servings ? `${recipe.servings} servings` : undefined,
-    nutrition: (recipe.calories || recipe.protein_g || recipe.carbs_g || recipe.fat_g) ? {
-      '@type': 'NutritionInformation',
-      calories: recipe.calories ? `${recipe.calories} calories` : undefined,
-      proteinContent: recipe.protein_g ? `${recipe.protein_g}g` : undefined,
-      carbohydrateContent: recipe.carbs_g ? `${recipe.carbs_g}g` : undefined,
-      fatContent: recipe.fat_g ? `${recipe.fat_g}g` : undefined,
-    } : undefined,
-    author: { '@type': 'Organization', name: 'MyRecipe Companion' },
+    author: isOwnerRecipe ? brand : { '@type': 'Organization', name: 'MyRecipe Companion' },
+    publisher: isOwnerRecipe ? brand : undefined,
+    url: `${SITE}/share/${recipe.id}`,
   }
 
   // Website's photo fallback matches its own (/og-image.png) when a recipe has no photo.
@@ -133,7 +139,7 @@ export default async function SharePage({ params }) {
     <div className="min-h-screen bg-[#f5f0e8]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(recipeSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(recipeSchema).replace(/</g, '\\u003c') }}
       />
       <main className="max-w-2xl mx-auto px-4 py-6">
         {/* Photo */}
