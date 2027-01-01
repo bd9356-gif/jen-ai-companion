@@ -4385,76 +4385,39 @@ export default function MyRecipeVaultPage() {
                      under the photo so users can pin to /cards without
                      opening the recipe — matches the Card box pattern. */
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                    {regularRecipes.map(recipe => {
-                      const pinned = pinnedCards.includes(recipe.id)
-                      return (
+                    {regularRecipes.map(recipe => (
+                      /* Studio card (Jan 2027): photo first with the ❤️ on the photo, then the
+                         title and posting dates. The Meal Plan and Pin to Cards labels were removed
+                         (hidden consumer features); their code and data are kept. */
                       <div key={recipe.id} className="relative">
+                        <button onClick={() => { setViewing(recipe); setView('detail') }}
+                          className="w-full text-left bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-orange-300 transition-all active:scale-[0.97]">
+                          <div className="aspect-[4/3] bg-orange-50">
+                            {recipe.photo_url ? (
+                              <img loading="lazy" decoding="async" src={recipe.photo_url} alt={recipe.title} className="w-full h-full object-cover" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center">
+                                <span style={{ fontSize: '36px' }}>{categoryEmoji(recipe)}</span>
+                              </div>
+                            )}
+                          </div>
+                          <div className="px-3 pt-2.5 pb-3">
+                            <p className="font-semibold text-[13px] text-gray-900 leading-snug line-clamp-2 min-h-[2.2rem]">{recipe.title}</p>
+                            <PostingDates dates={postingDates[recipe.id]} className="mt-1.5" />
+                          </div>
+                        </button>
                         <span
                           role="button"
                           tabIndex={0}
                           onClick={(e) => { e.stopPropagation(); toggleFavorite(recipe) }}
                           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggleFavorite(recipe) } }}
                           title={recipe.is_favorite ? 'Remove from Favorites' : 'Add to Favorites'}
-                          className={`absolute top-2 right-2 z-10 text-lg leading-none w-8 h-8 flex items-center justify-center rounded-full bg-white/90 shadow-sm transition-colors ${
-                            recipe.is_favorite ? 'text-rose-500' : 'text-gray-300 hover:text-rose-400'
-                          }`}
+                          className="absolute top-2 right-2 z-10 text-base leading-none w-8 h-8 flex items-center justify-center rounded-full bg-white/90 shadow-sm"
                         >
                           {recipe.is_favorite ? '❤️' : '🤍'}
                         </span>
-                        <button onClick={() => { setViewing(recipe); setView('detail') }}
-                          className="w-full text-left bg-amber-50 border-2 border-amber-200 rounded-2xl overflow-hidden hover:border-orange-400 hover:shadow-md transition-all active:scale-95 shadow-sm">
-                          <div className="bg-red-600 h-1.5" />
-                          <div className="px-3 pt-3 pb-1">
-                            <p className="font-bold text-xs text-gray-900 leading-snug line-clamp-2 min-h-[2rem]">{recipe.title}</p>
-                            <PostingDates dates={postingDates[recipe.id]} className="mt-1" />
-                          </div>
-                          <div className="px-3 pb-3">
-                            {recipe.photo_url ? (
-                              <div style={{height:'88px'}} className="rounded-xl overflow-hidden">
-                                <img loading="lazy" decoding="async" src={recipe.photo_url} alt={recipe.title} className={`w-full h-full object-cover ${recipe.photo_url === '/chef-jen-update.png' ? 'object-center' : 'object-center'}`} />
-                              </div>
-                            ) : (
-                              <div style={{height:'88px'}} className="rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center">
-                                <span style={{fontSize:'28px'}}>{categoryEmoji(recipe)}</span>
-                              </div>
-                            )}
-                          </div>
-                        </button>
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          onClick={(e) => { e.stopPropagation(); toggleCardPin(recipe.id) }}
-                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggleCardPin(recipe.id) } }}
-                          title={pinned ? 'Pinned to Recipe Cards' : 'Pin to Recipe Cards'}
-                          className={`absolute bottom-2 right-2 z-10 text-[11px] font-semibold rounded-md px-2 py-1 border transition-colors cursor-pointer ${
-                            pinned
-                              ? 'bg-orange-600 text-white border-orange-600'
-                              : 'bg-white/95 text-orange-700 border-orange-300 hover:bg-orange-50'
-                          }`}
-                        >
-                          {pinned ? 'Pinned' : 'Pin to Cards'}
-                        </div>
-                        {/* 📅 Meal Plan pill — mirror position bottom-left
-                            so it doesn't collide with 🃏 Pin in the
-                            bottom-right. Same pattern: absolute over the
-                            photo, white-with-amber-border when off,
-                            filled amber when in the plan. */}
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          onClick={(e) => { e.stopPropagation(); toggleMealPlanPick(recipe) }}
-                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggleMealPlanPick(recipe) } }}
-                          title={picksIds.includes(recipe.id) ? 'Remove from Meal Plan' : 'Add to Meal Plan'}
-                          className={`absolute bottom-2 left-2 z-10 text-[11px] font-semibold rounded-md px-2 py-1 border transition-colors cursor-pointer ${
-                            picksIds.includes(recipe.id)
-                              ? 'bg-amber-500 text-white border-amber-500'
-                              : 'bg-white/95 text-amber-700 border-amber-300 hover:bg-amber-50'
-                          }`}
-                        >
-                          {picksIds.includes(recipe.id) ? 'Planned' : 'Meal Plan'}
-                        </div>
                       </div>
-                    )})}
+                    ))}
                   </div>
                 )}
               </div>
