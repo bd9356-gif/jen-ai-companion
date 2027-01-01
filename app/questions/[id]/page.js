@@ -10,7 +10,7 @@ import { loadQuestion, saveQuestion } from '@/lib/questions'
 import { tipPictureAddress } from '@/lib/tip_picture_url'
 import { tipLink } from '@/lib/share/social'
 import { loadPostingDates } from '@/lib/share/postingDates'
-import StudioHeader from '@/components/questions/StudioHeader'
+import PostingDates from '@/components/share/PostingDates'
 import QuestionBadges from '@/components/questions/QuestionBadges'
 import QuestionEditor from '@/components/questions/QuestionEditor'
 import PostingDateEditor from '@/components/questions/PostingDateEditor'
@@ -40,42 +40,57 @@ export default function QuestionDetail() {
     setSaving(false)
   }
 
-  const header = <StudioHeader title="Question" back="/questions" backLabel="← Question Vault"
-    right={<a href="/kitchen" className="text-sm font-semibold text-gray-500">Studio</a>} />
+  // Header and hero match the Recipe Vault detail view.
+  const header = (
+    <header className="bg-white border-b border-gray-100 sticky top-0 z-10">
+      <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+        <a href="/questions" className="text-sm text-gray-500 hover:text-gray-600">← Back</a>
+        {q && !editing && (
+          <div className="flex gap-1.5">
+            <button onClick={() => setEditing(true)} className="text-sm font-semibold text-gray-700 border border-gray-200 rounded-lg px-2.5 py-1 hover:bg-gray-50">Edit</button>
+            <button onClick={() => setSharing(true)} className="text-sm font-semibold text-orange-700 border border-orange-300 rounded-lg px-2.5 py-1 hover:bg-orange-50">Share</button>
+          </div>
+        )}
+      </div>
+    </header>
+  )
 
-  if (q === undefined) return <div className="min-h-screen bg-orange-50/40">{header}<p className="text-sm text-gray-500 text-center mt-8">Loading…</p></div>
-  if (q === null) return <div className="min-h-screen bg-orange-50/40">{header}<p className="text-sm text-gray-500 text-center mt-8">This question isn’t in your Question Vault.</p></div>
+  if (q === undefined) return <div className="min-h-screen bg-white">{header}<div className="text-center py-20 text-gray-500">Loading...</div></div>
+  if (q === null) return <div className="min-h-screen bg-white">{header}<div className="text-center py-20 text-gray-500">This question isn’t in your Question Vault.</div></div>
 
   return (
-    <div className="min-h-screen bg-orange-50/40">
+    <div className="min-h-screen bg-white">
       {header}
-      <main className="max-w-lg mx-auto px-4 py-4 space-y-4">
-        <img src={tipPictureAddress(q)} alt="" className="w-full max-w-xs mx-auto rounded-2xl shadow-sm bg-orange-100 aspect-[4/5] object-cover" />
-
-        <div className="bg-white rounded-2xl border-2 border-gray-200 shadow-sm p-4">
-          {editing ? (
-            <QuestionEditor question={q.question || q.title} answer={q.content} saving={saving}
-              saveLabel="Save Changes" onSave={save} onCancel={() => setEditing(false)} />
-          ) : (
-            <>
-              <h2 className="text-lg font-bold text-gray-900 leading-snug">{q.question || q.title}</h2>
-              <QuestionBadges question={q} className="mt-1.5" />
-              <div className="text-base text-gray-800 leading-relaxed whitespace-pre-wrap mt-3">{q.content}</div>
-              <div className="grid grid-cols-2 gap-2 mt-4">
-                <button onClick={() => setEditing(true)} className="bg-white border-2 border-gray-200 text-gray-800 font-semibold rounded-xl px-3 py-2.5">✏️ Edit</button>
-                <button onClick={() => setSharing(true)} className="bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-xl px-3 py-2.5">📤 Share</button>
-              </div>
-            </>
-          )}
-          {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
+      <div className="relative w-full max-w-2xl mx-auto h-40 sm:h-52 md:h-64">
+        <img src={tipPictureAddress(q)} alt="" className="w-full h-full object-cover object-center" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none" />
+        <div className="absolute bottom-0 left-0 right-0 pointer-events-none">
+          <div className="max-w-2xl mx-auto px-4 pb-3 sm:pb-4">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-tight drop-shadow-lg line-clamp-3">{q.question || q.title}</h1>
+            <PostingDates dates={dates} light className="mt-1" />
+          </div>
         </div>
+      </div>
 
-        <div className="bg-white rounded-2xl border-2 border-gray-200 shadow-sm px-4 py-2">
-          <p className="text-xs font-bold uppercase tracking-wide text-gray-500 pt-2">Posting dates</p>
+      <main className="max-w-2xl mx-auto px-4 py-5 space-y-5">
+        {editing ? (
+          <QuestionEditor question={q.question || q.title} answer={q.content} saving={saving}
+            saveLabel="Save Changes" onSave={save} onCancel={() => setEditing(false)} />
+        ) : (
+          <div>
+            <QuestionBadges question={q} className="mb-3" />
+            <p className="text-xs font-bold text-orange-700 uppercase tracking-wide mb-2">👩‍🍳 Chef Jen’s Answer</p>
+            <div className="text-base text-gray-800 leading-relaxed whitespace-pre-wrap">{q.content}</div>
+          </div>
+        )}
+        {error && <p className="text-sm text-red-600">{error}</p>}
+
+        <div className="bg-orange-50 border border-orange-100 rounded-2xl p-4">
+          <p className="text-xs font-bold text-orange-700 uppercase tracking-wide">📅 Posting Dates</p>
           <PostingDateEditor supabase={supabase} id={q.id} dates={dates} onChange={setDates} />
         </div>
 
-        <div className="text-xs text-gray-500 space-y-1 px-1">
+        <div className="text-xs text-gray-500 space-y-1 px-1 pb-6">
           <p>Created {new Date(q.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
           <p>Public page: <a href={tipLink(q)} target="_blank" rel="noreferrer" className="text-orange-700 underline break-all">{tipLink(q)}</a></p>
         </div>

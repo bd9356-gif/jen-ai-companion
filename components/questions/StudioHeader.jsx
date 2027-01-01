@@ -1,15 +1,17 @@
-// Page header for the Cooking Questions screens: Back to Studio, a title and a subtitle.
-export default function StudioHeader({ title, subtitle, back = '/kitchen', backLabel = '← Back to Studio', right = null }) {
+// Page header for the Cooking Questions screens, matching the Recipe Vault header:
+// ← Back on the left, the title centered, an optional control on the right, then any extra rows.
+export default function StudioHeader({ title, subtitle, back = '/kitchen', right = null, children = null }) {
   return (
-    <div className="bg-white border-b border-gray-200 sticky top-0 z-20">
-      <div className="max-w-lg mx-auto px-4 py-3">
-        <div className="flex items-center justify-between gap-3">
-          <a href={back} className="text-sm font-semibold text-orange-600 hover:text-orange-700">{backLabel}</a>
-          {right}
+    <header className="bg-white border-b border-gray-100 sticky top-0 z-20">
+      <div className="max-w-2xl mx-auto px-4 pt-3 pb-3">
+        <div className="flex items-center gap-2">
+          <a href={back} className="text-sm text-gray-500 hover:text-gray-600 shrink-0 w-14">← Back</a>
+          <h1 className="text-xl font-bold text-gray-900 flex-1 text-center">{title}</h1>
+          <div className="shrink-0 w-14 flex justify-end">{right}</div>
         </div>
-        <h1 className="text-xl font-bold text-gray-900 mt-2 leading-tight">{title}</h1>
-        {subtitle && <p className="text-sm text-gray-500 mt-0.5">{subtitle}</p>}
+        {subtitle && <p className="text-sm text-gray-500 text-center mt-0.5">{subtitle}</p>}
+        {children}
       </div>
-    </div>
+    </header>
   )
 }

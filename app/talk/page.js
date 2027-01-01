@@ -59,9 +59,9 @@ export default function TalkToChefJen() {
   }
 
   return (
-    <div className="min-h-screen bg-orange-50/40">
-      <StudioHeader title="Talk to Chef Jen" subtitle="Create a cooking question for your audience." />
-      <main className="max-w-lg mx-auto px-4 py-4 space-y-4">
+    <div className="min-h-screen bg-white">
+      <StudioHeader title="💬 Talk to Chef Jen" subtitle="Create a cooking question for your audience." />
+      <main className="max-w-2xl mx-auto px-4 py-4 space-y-4">
         {!answer && (
           <form onSubmit={(e) => { e.preventDefault(); ask(input) }} className="space-y-3">
             <textarea value={input} onChange={(e) => setInput(e.target.value)} rows={3} disabled={busy}
