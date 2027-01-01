@@ -289,30 +289,18 @@ export default function KitchenPage() {
   return (
     <div className="min-h-screen bg-gray-50">
 
-      {/* Header — matches the landing's header rhythm (text-lg brand,
-          [11px] subtitle, py-3) so cresting from /  to /kitchen feels
-          continuous, not like jumping into a roomier page. */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-      <div className="px-5 py-3 flex items-center justify-between max-w-lg mx-auto">
-        <div className="flex items-center gap-3 min-w-0">
+      {/* Header (Jan 2027): the Chef Jen's Studio banner (public/studio-banner.jpg, 1200×400)
+          with Profile on its corner. */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="relative max-w-lg mx-auto">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/brand/icon-192-transparent.png"
-            alt=""
-            width="64"
-            height="64"
-            className="w-16 h-16 shrink-0"
-          />
-          <div className="min-w-0">
-            <h1 className="text-lg font-bold text-gray-900 leading-tight">Chef Jen’s Studio</h1>
-            <p className="text-sm text-gray-500 mt-0.5 leading-snug">Create, manage and publish.</p>
-          </div>
+          <img src="/studio-banner.jpg" alt="Chef Jen’s Studio — Create, manage and publish."
+            width="1200" height="400" className="block w-full h-auto" />
+          <button onClick={() => window.location.href='/profile'}
+            className="absolute top-2 right-2 flex items-center gap-1.5 bg-white/90 shadow-sm text-orange-600 rounded-full px-3 py-1.5 text-xs font-semibold">
+            👤 Profile
+          </button>
         </div>
-        <button onClick={() => window.location.href='/profile'}
-          className="flex items-center gap-1.5 bg-orange-50 text-orange-600 rounded-full px-3 py-1.5 text-xs font-semibold">
-          👤 Profile
-        </button>
-      </div>
       </div>
 
       {/* Sections — tightened so all 8 tiles + both section labels
