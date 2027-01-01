@@ -115,7 +115,9 @@ export default function RootLayout({ children }) {
               var internal = /(?:^|;\\s*)mca_internal=1(?:;|$)/.test(document.cookie);
               window.dataLayer = window.dataLayer || [];
               window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-              function counted(path) { return REAL && PUBLIC.test(path); }
+              // From home (mca_home cookie, set by proxy.js from the home IP): not loaded or sent at all (Jan 2027).
+              function home() { return /(?:^|;\\s*)mca_home=1(?:;|$)/.test(document.cookie); }
+              function counted(path) { return REAL && PUBLIC.test(path) && !home(); }
               function pathOf(url) { try { return new URL(String(url), location.href).pathname; } catch (e) { return location.pathname; } }
               var loaded = false;
               function update() {
