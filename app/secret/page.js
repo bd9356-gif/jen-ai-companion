@@ -4057,45 +4057,8 @@ export default function MyRecipeVaultPage() {
                   promoted from Playbook via "💎 Add to Portfolio". Notes,
                   not recipes — so Add/Import buttons won't apply there.
                   NOT the same as /cards (a separate "chef card" concept). */}
-              {listStyle === 'grid' && <div className="inline-flex rounded-lg border border-gray-200 overflow-hidden">
-                {[
-                  { key: 'grid', icon: '🔐', title: 'Recipe Vault' },
-                  { key: 'cardbox', icon: '🎓', title: 'Learning Vault' },
-                  { key: 'portfolio', icon: '📌', title: 'Share Later' },
-                ].map(opt => (
-                  <button
-                    key={opt.key}
-                    onClick={() => {
-                      setListStyle(opt.key)
-                      // Grid is the default (May 2026) — no ?view= param
-                      // needed when landing there. Other modes get the
-                      // explicit view param so refresh / share preserves
-                      // the user's choice.
-                      const url = new URL(window.location.href)
-                      if (opt.key === 'grid') url.searchParams.delete('view')
-                      else url.searchParams.set('view', opt.key)
-                      window.history.replaceState({}, '', url.toString())
-                      if ((opt.key === 'portfolio' || opt.key === 'cardbox') && user) loadPortfolioNotes(user.id)
-                      // Clear the surprise me pick when leaving cardbox so
-                      // it doesn't reappear stale on next return. Also kill
-                      // story mode if it was open — it only belongs to the
-                      // cardbox All Recipes drawer.
-                      if (opt.key !== 'cardbox') {
-                        setSurpriseRecipe(null)
-                        setStoryMode(false)
-                      }
-                    }}
-                    title={opt.title}
-                    className={`text-base font-semibold px-2.5 py-1.5 rounded-lg border-2 transition-colors ${
-                      listStyle === opt.key
-                        ? 'border-orange-500 text-orange-600 bg-orange-50'
-                        : 'border-transparent text-gray-500 bg-white hover:bg-gray-50'
-                    }`}
-                  >
-                    {opt.icon}
-                  </button>
-                ))}
-              </div>}
+              {/* Recipe Vault / Learning Vault / Share Later switch removed (Jan 2027, Studio redesign):
+                  those views belong to hidden features; their code and data are kept. */}
               {listStyle === 'grid' && <button onClick={openImportFromClipboard} title="Import Tools" className="text-xl font-semibold text-gray-600 border-2 border-gray-300 rounded-lg px-3.5 py-2">📥</button>}
             </div>
           </div>
