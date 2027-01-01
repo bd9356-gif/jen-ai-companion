@@ -52,43 +52,14 @@ export function LearnMoreButton({ recipeId, recipeTitle }) {
 // GA4: recipe_import_instructions_open (trigger_location bottom_import_control), only when
 // opening; recipe_import_discover_click for the Discover Chef Jen’s Kitchen link inside (was MyRecipe Companion until Dec 29, 2026).
 export function ShareFooter({ recipeId }) {
-  const [open, setOpen] = useState(false)
-  const stepsRef = useRef(null)
-
-  const toggle = () => {
-    if (!open) sendEvent('recipe_import_instructions_open', { location: 'bottom', trigger_location: 'bottom_import_control', recipe_id: recipeId })
-    setOpen(!open)
-  }
-
-  useEffect(() => {
-    if (open) stepsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-  }, [open])
-
+  // How to Import removed (Jan 2027): Send to Recipe App above does the import now.
+  // ImportSteps is kept below, unused, in case it's wanted again.
   return (
-    <>
-      <MoreThanRecipesInvite
-        sourceType="recipe_share_page"
-        params={{ recipe_id: recipeId }}
-        main={<DifferentRecipeLink recipeId={recipeId} />}
-        beside={
-          <button
-            type="button"
-            onClick={toggle}
-            aria-expanded={open}
-            aria-controls="import-recipe-steps"
-            className="flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[44px] px-1 text-[12px] leading-tight font-semibold text-gray-900 hover:text-black"
-          >
-            <ImportIcon />
-            <span className="text-center">How to<br />Import</span>
-          </button>
-        }
-      />
-      {open && (
-        <div ref={stepsRef} className="mt-6 mb-2 rounded-2xl border border-gray-200 bg-gray-100 scroll-mb-4">
-          <ImportSteps recipeId={recipeId} />
-        </div>
-      )}
-    </>
+    <MoreThanRecipesInvite
+      sourceType="recipe_share_page"
+      params={{ recipe_id: recipeId }}
+      main={<DifferentRecipeLink recipeId={recipeId} />}
+    />
   )
 }
 
