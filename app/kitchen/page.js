@@ -11,6 +11,7 @@ import {
   STARTER_PHOTO_BACKFILL_VERSION,
 } from '@/lib/starter_recipes'
 import { KITCHEN_SECTIONS } from '@/lib/kitchen_sections'
+import FeaturedTile from '@/components/FeaturedTile'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -341,7 +342,18 @@ export default function KitchenPage() {
                   text-sm title, text-xs description. Same rhythm as
                   the landing's tiles so the two pages read identically. */}
               <div className="space-y-2">
-                {section.items.map(item => (
+                {section.items.map(item => item.featured ? (
+                  <FeaturedTile key={item.title} className={`block w-full bg-white border-2 border-gray-200 border-l-8 ${c.stripe} ${c.hover} hover:shadow-sm rounded-xl px-3 py-2.5 transition-all active:scale-[0.98]`}>
+                    <div className="flex items-center gap-3">
+                      <span style={{fontSize:'22px', lineHeight:1}} className="shrink-0">{item.emoji}</span>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-bold text-sm text-gray-900 leading-tight truncate">{item.title}</h3>
+                        <p className="text-xs text-gray-600 mt-0.5 leading-snug truncate">{item.description}</p>
+                      </div>
+                      <span className="text-gray-300 text-lg font-light shrink-0">›</span>
+                    </div>
+                  </FeaturedTile>
+                ) : (
                   <a
                     key={item.title}
                     href={item.href}
