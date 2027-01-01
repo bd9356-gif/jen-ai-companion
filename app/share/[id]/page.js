@@ -184,9 +184,6 @@ export default async function SharePage({ params }) {
           <p className="text-gray-600 text-sm leading-relaxed mb-5">{recipe.description}</p>
         )}
 
-        {/* Coming Soon — Chef Jen's Kitchen → mycompanionapps.com (Looking for a Different Recipe? is at the bottom) */}
-        <KitchenComingSoonTop recipeId={recipe.id} />
-
         {/* Ingredients */}
         {ingredients.length > 0 && (
           <div className="bg-white rounded-2xl border border-gray-200 p-4 mb-4 shadow-sm">
@@ -225,6 +222,9 @@ export default async function SharePage({ params }) {
         {/* Send to Recipe App — the clean recipe address to the phone's share menu (Jan 2027) */}
         <SendToRecipeApp recipeId={recipe.id}
           url={recipe.web_slug ? `https://mycompanionapps.com/recipes/${recipe.web_slug}` : `https://recipe.mycompanionapps.com/r/${String(recipe.id).toLowerCase().slice(0, 8)}`} />
+
+        {/* Chef Jen's Kitchen panel — after the recipe and Send to Recipe App (Jan 2027: give them the recipe first) */}
+        <KitchenComingSoonTop recipeId={recipe.id} />
 
         {/* Footer: Looking for a Different Recipe? → Featured Recipes, with How to Import beside it */}
         <ShareFooter recipeId={recipe.id} />
