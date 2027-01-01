@@ -1,5 +1,5 @@
 'use client'
-// Edit a question and its answer (Talk to Chef Jen and the Question Vault detail).
+// Edit a question and its answer (Talk to Chef Jen and My Notebook detail).
 // Regenerate asks Chef Jen again with the question as it reads now and replaces the answer box.
 // Nothing is saved until Save.
 import { useState } from 'react'

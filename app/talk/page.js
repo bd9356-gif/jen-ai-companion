@@ -1,7 +1,7 @@
 'use client'
 // Talk to Chef Jen (Chef Jen's Studio, Jan 2027): create a cooking question for your audience.
 // Ask → Chef Jen's answer (same AI service and prompts as the iPhone app) → edit or regenerate →
-// Save to Question Vault (the notes table, like the iPhone app) → Share with the publishing screens.
+// Save to My Notebook (the notes table, like the iPhone app) → Share with the publishing screens.
 // Saving once creates the record; later saves update that same record (no duplicates).
 import { useState } from 'react'
 import { supabase } from '@/lib/supabase'
@@ -81,7 +81,7 @@ export default function TalkToChefJen() {
           <div className="bg-white rounded-2xl border-2 border-gray-200 shadow-sm p-4">
             {editing ? (
               <QuestionEditor question={question} answer={answer} saving={saving}
-                saveLabel={saved ? 'Save Changes' : 'Save to Question Vault'}
+                saveLabel={saved ? 'Save Changes' : 'Save to My Notebook'}
                 onSave={(q, a) => save(q, a)} onCancel={() => setEditing(false)} />
             ) : (
               <>
@@ -93,7 +93,7 @@ export default function TalkToChefJen() {
                 <div className="mt-4 space-y-2">
                   <button onClick={() => save()} disabled={saving || busy || (saved && !changed)}
                     className={`w-full font-bold rounded-xl px-4 py-3 ${saved && !changed ? 'bg-green-50 text-green-700 border-2 border-green-200' : 'bg-orange-600 hover:bg-orange-700 text-white'} disabled:cursor-default`}>
-                    {saving ? 'Saving…' : saved && !changed ? '✓ Saved in Question Vault' : saved ? 'Save Changes' : 'Save to Question Vault'}
+                    {saving ? 'Saving…' : saved && !changed ? '✓ Saved in My Notebook' : saved ? 'Save Changes' : 'Save to My Notebook'}
                   </button>
                   <div className="grid grid-cols-3 gap-2">
                     <button onClick={() => setEditing(true)} disabled={busy}
@@ -105,15 +105,15 @@ export default function TalkToChefJen() {
                   </div>
                   <div className="flex items-center justify-between pt-1">
                     <button onClick={newQuestion} className="text-sm font-semibold text-orange-700">＋ New Question</button>
-                    {saved && <a href={`/questions/${saved.id}`} className="text-sm font-semibold text-gray-600">Open in Question Vault ›</a>}
+                    {saved && <a href={`/questions/${saved.id}`} className="text-sm font-semibold text-gray-600">Open in My Notebook ›</a>}
                   </div>
-                  {!saved && <p className="text-xs text-gray-500">Share saves the question to your Question Vault first.</p>}
+                  {!saved && <p className="text-xs text-gray-500">Share saves the question to My Notebook first.</p>}
                 </div>
               </>
             )}
           </div>
         )}
-        {!answer && <a href="/questions" className="block text-center text-sm font-semibold text-gray-600">Open Question Vault ›</a>}
+        {!answer && <a href="/questions" className="block text-center text-sm font-semibold text-gray-600">Open My Notebook ›</a>}
       </main>
       {sharing && <OwnerPublishing kind="question" item={sharing} supabase={supabase} onClose={() => setSharing(null)} />}
     </div>

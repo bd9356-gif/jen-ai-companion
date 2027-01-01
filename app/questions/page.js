@@ -1,5 +1,5 @@
 'use client'
-// Question Vault (Chef Jen's Studio, Jan 2027) — renamed from Chef Notes. Every cooking question
+// My Notebook (Chef Jen's Studio, Jan 2027) — renamed from Chef Notes. Every cooking question
 // Chef Jen answered and you saved (the notes table, source Chef Jennifer: the iPhone app's and
 // Talk to Chef Jen's), with its picture, answer preview, dates, Published and Featured.
 // Search, posting-date filters and newest/oldest sorting. Other personal notes are not shown.
@@ -83,7 +83,7 @@ export default function QuestionVault() {
         <div className="flex items-center gap-3 -mt-1">
           <img src="/question-vault-notebook.png" alt="" width="64" height="64" className="w-16 h-16 shrink-0 object-contain" />
           <div className="min-w-0">
-            <h1 className="text-2xl font-extrabold text-gray-900 leading-tight">Question Vault</h1>
+            <h1 className="text-2xl font-extrabold text-gray-900 leading-tight">My Notebook</h1>
             <p className="text-base text-gray-500 leading-snug">Cooking questions worth sharing.</p>
           </div>
         </div>

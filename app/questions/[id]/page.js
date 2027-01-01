@@ -1,5 +1,5 @@
 'use client'
-// Question detail (Question Vault, Jan 2027): picture, question, Chef Jen's answer, Edit
+// Question detail (My Notebook, Jan 2027): picture, question, Chef Jen's answer, Edit
 // (with Regenerate), Share (the publishing screens), Published / Featured, the created date and
 // the posting dates with manual entry, correction and Clear. Edits update this same record.
 // The picture is made automatically from the question text (custom pictures come later).
@@ -56,7 +56,7 @@ export default function QuestionDetail() {
   )
 
   if (q === undefined) return <div className="min-h-screen bg-white">{header}<div className="text-center py-20 text-gray-500">Loading...</div></div>
-  if (q === null) return <div className="min-h-screen bg-white">{header}<div className="text-center py-20 text-gray-500">This question isn’t in your Question Vault.</div></div>
+  if (q === null) return <div className="min-h-screen bg-white">{header}<div className="text-center py-20 text-gray-500">This question isn’t in My Notebook.</div></div>
 
   return (
     <div className="min-h-screen bg-white">
