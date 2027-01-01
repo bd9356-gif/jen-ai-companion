@@ -191,7 +191,7 @@ export default function OwnerPublishing({ kind = 'recipe', item, supabase, onClo
 
   if (screen === 'facebook') {
     const fullCaption = isRecipe ? (link ? caption(item.title, link) : null) : tipFacebookCaption(item)
-    const featuredCaption = isRecipe ? collectionCaption(item.title) : tipCollectionCaption(item)
+    const featuredCaption = isRecipe ? collectionCaption() : tipCollectionCaption(item)
     return (
       <ShareSheet title="Facebook" subtitle={title} notice={notice} onClose={onClose} wide>
         <div className="p-4">
