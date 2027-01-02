@@ -1,4 +1,4 @@
-// GET /api/share-picture?kind=recipe&id=<recipe id>[&format=pin]
+// GET /api/share-picture?kind=recipe&id=<recipe id>[&format=pin][&style=ribbon]
 // GET /api/share-picture?kind=tip&id=<tip id>[&format=pin]
 //
 // The branded pictures made by mycompanionapps.com (recipe: food photo + Chef Jen logo, 4:5;
@@ -23,7 +23,8 @@ export async function GET(req) {
   let source, mustPath
   if (q.get('kind') === 'recipe') {
     // format=pin → the 2:3 Pinterest picture (Studio Pinterest screen, Jan 2027); otherwise 4:5 Facebook.
-    source = `https://www.mycompanionapps.com/api/og/recipe/${id}/tall?v=d${Math.floor(Date.now() / 86400000)}${q.get('format') === 'pin' ? '&f=pin' : ''}`
+    // style=ribbon → the photo above the Chef Jen's Kitchen ribbon (Studio marketing pictures, Jan 2027).
+    source = `https://www.mycompanionapps.com/api/og/recipe/${id}/tall?v=d${Math.floor(Date.now() / 86400000)}${q.get('format') === 'pin' ? '&f=pin' : ''}${q.get('style') === 'ribbon' ? '&s=ribbon' : ''}`
     mustPath = `/api/og/recipe/${id}/`
   } else if (q.get('kind') === 'tip') {
     source = await tipPictureUrl(id, { format: q.get('format') === 'pin' ? 'pin' : 'fb' })

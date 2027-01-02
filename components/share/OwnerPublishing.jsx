@@ -27,6 +27,22 @@ import { loadPostingDates, markPosting, shortDate } from '@/lib/share/postingDat
 
 const KEY = 'ownerShareShowTitle'
 const readShowTitle = () => { try { return localStorage.getItem(KEY) !== 'false' } catch { return true } }
+// Recipe picture style (Jan 2027): 'ribbon' = the photo above the Chef Jen's Kitchen ribbon
+// (the everyday choice), 'photo' = the photo with the small watermark. Remembered on this device.
+const STYLE_KEY = 'ownerSharePictureStyle'
+const readStyle = () => { try { return localStorage.getItem(STYLE_KEY) === 'photo' ? 'photo' : 'ribbon' } catch { return 'ribbon' } }
+
+function StyleChoice({ value, onChange }) {
+  const opt = (v, label) => (
+    <button type="button" onClick={() => onChange(v)} aria-pressed={value === v}
+      className={`flex-1 text-sm font-semibold rounded-lg px-3 py-2 ${value === v ? 'bg-white text-orange-700 shadow-sm' : 'text-gray-600'}`}>{label}</button>
+  )
+  return (
+    <div className="mb-3 flex gap-1 rounded-xl bg-gray-100 p-1" role="group" aria-label="Picture style">
+      {opt('ribbon', 'With Kitchen Ribbon')}{opt('photo', 'Photo Only')}
+    </div>
+  )
+}
 
 // The branded picture from this website (same address, so a title can be drawn on recipe pictures).
 function usePicture(src, { title, showTitle, name }) {
@@ -96,11 +112,13 @@ export default function OwnerPublishing({ kind = 'recipe', item, supabase, onClo
   const copiedTimer = useRef(null)
   const [webSlug, setWebSlug] = useState(isRecipe ? undefined : null) // recipes: permanent address lookup
   const [showTitle, setShowTitle] = useState(true)
+  const [style, setStyle] = useState('ribbon')
   const [dates, setDates] = useState(null)     // { facebook, pinterest }
   const [marking, setMarking] = useState(null)
   const shared = useRef(false)
 
-  useEffect(() => { setShowTitle(readShowTitle()) }, [])
+  useEffect(() => { setShowTitle(readShowTitle()); setStyle(readStyle()) }, [])
+  function chooseStyle(v) { setStyle(v); try { localStorage.setItem(STYLE_KEY, v) } catch {} }
   useEffect(() => {
     let live = true
     if (isRecipe) {
@@ -164,7 +182,7 @@ export default function OwnerPublishing({ kind = 'recipe', item, supabase, onClo
 
   // Pictures: recipes get the title drawn on (switchable on Facebook); question pictures already
   // carry the question, so nothing is added.
-  const fbSrc = `/api/share-picture?kind=${isRecipe ? 'recipe' : 'tip'}&id=${item.id}`
+  const fbSrc = `/api/share-picture?kind=${isRecipe ? 'recipe' : 'tip'}&id=${item.id}${isRecipe && style === 'ribbon' ? '&style=ribbon' : ''}`
   const fb = usePicture(fbSrc, { title, showTitle: isRecipe ? showTitle : null, name: isRecipe ? 'Chef-Jen-Recipe.jpg' : 'Chef-Jen-Question.jpg' })
   const pin = usePicture(`${fbSrc}&format=pin`, { title, showTitle: isRecipe ? true : null, name: isRecipe ? 'Chef-Jen-Recipe-Pinterest.jpg' : 'Chef-Jen-Question-Pinterest.jpg' })
 
@@ -195,6 +213,7 @@ export default function OwnerPublishing({ kind = 'recipe', item, supabase, onClo
     return (
       <ShareSheet title="Facebook" subtitle={title} notice={notice} onClose={onClose} wide>
         <div className="p-4">
+          {isRecipe && <StyleChoice value={style} onChange={chooseStyle} />}
           <Picture {...fb} />
           {isRecipe && (
             <label className="mt-3 flex items-center justify-between text-sm font-semibold text-gray-800">
@@ -225,7 +244,7 @@ export default function OwnerPublishing({ kind = 'recipe', item, supabase, onClo
     const description = isRecipe ? pinterestDescriptionWithKeywords(item) : tipDescriptionWithKeywords(item)
     return (
       <ShareSheet title="Pinterest" subtitle={title} notice={notice} onClose={onClose} wide>
-        <div className="p-4"><Picture {...pin} /></div>
+        <div className="p-4">{isRecipe && <StyleChoice value={style} onChange={chooseStyle} />}<Picture {...pin} /></div>
         {Manual}
         <CopyOption id="pin-title" copiedId={copiedId} onClick={() => copy('pin-title', title)}>📋 Copy Title</CopyOption>
         <CopyOption id="pin-desc" copiedId={copiedId} onClick={() => copy('pin-desc', description)}>📋 Copy Description with Keywords</CopyOption>
